@@ -5,7 +5,7 @@ import { Offline } from './lib/api.ts';
 import { downloadOwned, type DownloadState } from './lib/download.ts';
 import { listInstalled } from './lib/store.ts';
 import { isNative } from './lib/platform.ts';
-import { freePreview, isFree } from './lib/preview.ts';
+import { isFree } from './lib/preview.ts';
 import './Store.css';
 import { SignInNudge } from './SignInNudge.tsx';
 
@@ -39,9 +39,9 @@ export function Store({ go }: { go: (r: any) => void }) {
   return (
     <main className="library store">
       <h1>Store</h1>
-      <p className="lede">{freePreview
-        ? 'Every course here is free. Get one and it is yours to keep: offline, with no account and no expiry.'
-        : 'Buy once. The course is yours: no subscription, no expiry, and it keeps working offline and after we\'re gone.'}</p>
+      <p className="lede">{catalog.every(entry => isFree(entry.priceCents))
+        ? 'Every course here is free. Download one to learn offline, with no account or expiry.'
+        : 'Download courses to learn offline at your own pace.'}</p>
       <SignInNudge />
       <StoreFilters catalog={catalog} f={f} setF={setF} />
       {shown.length > 0
@@ -56,10 +56,9 @@ export function Store({ go }: { go: (r: any) => void }) {
 function StoreCard({ entry, installed, onChange, onAuthor, go }: { entry: CatalogEntry; installed: boolean; onChange: () => void; onAuthor: (a: string) => void; go: (r: any) => void }) {
   const [state, setState] = useState<DownloadState | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const owned = owns(entry.courseId);
-
   const [buying, setBuying] = useState(false);
   const free = isFree(entry.priceCents);
+  const owned = owns(entry.courseId) || (installed && free);
   /** A free course: added to the library and downloaded in one step, with no payment and no pretend payment. */
   const get = () => { grantLocal(entry.courseId, 'sample', `free_${Date.now()}`); onChange(); download(); };
   const buy = async () => {
@@ -107,11 +106,11 @@ function StoreCard({ entry, installed, onChange, onAuthor, go }: { entry: Catalo
           {!owned && <button className="btn primary" onClick={buy} disabled={buying}>{free ? 'Get it free' : buying ? 'Purchasing…' : `Buy ${formatPrice(entry.priceCents, entry.currency)}`}</button>}
           {owned && !installed && <button className="btn primary" onClick={download} disabled={!!state && state.phase !== 'error'}>{state ? phaseLabel(state, pct) : 'Download'}</button>}
           {owned && installed && <button className="btn" onClick={() => go({ view: 'library' })}>In your library →</button>}
-          {owned && !freePreview && <span className="badge green">Owned</span>}
+          {owned && !free && <span className="badge green">Owned</span>}
         </div>
         {state?.phase === 'downloading' && state.total > 0 && <div className="bar"><span style={{ width: `${pct}%` }} /></div>}
         {error && <p className="feedback no" role="alert">{error}</p>}
-        {owned && !installed && !state && <p className="dim small">{freePreview ? 'Removed from this device. Download it again any time.' : 'Owning and downloading are separate: remove the download any time, the course stays yours.'}</p>}
+        {owned && !installed && !state && <p className="dim small">{free ? 'Download it again for free at any time.' : 'Owning and downloading are separate: remove the download any time, the course stays yours.'}</p>}
       </div>
     </div>
   );

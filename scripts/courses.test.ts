@@ -13,6 +13,7 @@ const catalog = json('catalog.json');
 const trusted = json('trusted-keys.json');
 const dirs = new Set<string>(json('courses/index.json'));
 for (const entry of catalog) {
+  assert.equal(entry.priceCents, 0, entry.courseId + ' must be free');
   dirs.add(entry.dir);
   const bytes = readFileSync(join(root, entry.bundleUrl));
   assert.equal(bytes.length, entry.sizeBytes, entry.bundleUrl);

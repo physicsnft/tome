@@ -2,7 +2,7 @@
 import { installBundle, InstallError, type Installed } from './store.ts';
 import type { TrustedKey } from '@tome/core';
 import { API } from './api.ts';
-import { freePreview } from './preview.ts';
+import { isFree } from './preview.ts';
 import { anonymousId, session } from './account.ts';
 
 export type Phase = 'downloading' | 'verifying' | 'installing' | 'done' | 'error';
@@ -34,13 +34,9 @@ export async function downloadAndInstall(url: string, onProgress: (s: DownloadSt
   return rec;
 }
 
-/**
- * Download a course you own. The store issues a personal copy with your name in it (§3.4). With no platform to
- * reach — the offline demo, the Android prototype — the catalog's master copy is used instead. A production
- * store serves only personal copies.
- */
-export async function downloadOwned(entry: { courseId: string; bundleUrl: string }, onProgress: (s: DownloadState) => void): Promise<Installed> {
-  if (freePreview) return downloadAndInstall(entry.bundleUrl, onProgress); // no platform yet: the catalog's copy
+/** Free courses use the signed catalog bundle directly, including updates and re-downloads. */
+export async function downloadOwned(entry: { courseId: string; bundleUrl: string; priceCents: number }, onProgress: (s: DownloadState) => void): Promise<Installed> {
+  if (isFree(entry.priceCents)) return downloadAndInstall(entry.bundleUrl, onProgress);
   const headers: Record<string, string> = {}; const s = session(); if (s) headers.authorization = `Bearer ${s}`;
   const personal = `${API}/download/${encodeURIComponent(entry.courseId)}${s ? '' : `?anonymousId=${encodeURIComponent(anonymousId())}`}`;
   try { return await downloadAndInstall(personal, onProgress, { headers }); }

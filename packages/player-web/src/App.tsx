@@ -200,8 +200,8 @@ function Library({ go }: { go: (r: Route) => void }) {
       </div>}
       {elsewhere.length > 0 && (
         <section className="elsewhere">
-          <h2 className="eyebrow">{freePreview ? 'Not on this device' : 'Owned, not on this device'}</h2>
-          <p className="dim small">{freePreview ? 'Removed from this device. Download it again to use it here — including offline.' : 'Bought on another device. Download to use it here — including offline.'}</p>
+          <h2 className="eyebrow">Not on this device</h2>
+          <p className="dim small">Download these courses to use them offline on this device.</p>
           <div className="shelf">
             {elsewhere.map((e) => <RemoteBook key={e.courseId} entry={e} onDone={refreshAll} />)}
           </div>

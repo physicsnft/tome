@@ -14,7 +14,7 @@ const dismissedAt = () => { try { return Number(localStorage.getItem(KEY) ?? 0);
  */
 export function SignInNudge() {
   const acct = useAccount();
-  const owned = useEntitlements().filter((e) => !e.revokedAt).length;
+  const owned = useEntitlements().filter((e) => !e.revokedAt && e.source !== 'sample').length;
   const [hiddenAt, setHiddenAt] = useState(dismissedAt);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
