@@ -6,9 +6,9 @@ summary: What a skeletal drawing says, and what it leaves out.
 
 # Reading Structures
 
-Chemists rarely write every atom. In a **skeletal formula**, each corner and each line-end is a carbon, and the hydrogens on those carbons are left out entirely — you are expected to know that carbon makes four bonds and fill in the rest yourself.
+In a **skeletal formula**, each unlabelled corner or line end represents carbon. A label such as O tells you which atom is there. Some drawings also show end groups like CH₃ explicitly.
 
-Here is ethanol, the alcohol in every drink.
+Read ethanol from the CH₃ end. Follow the bonds through the bend to the oxygen in OH.
 
 :::widget type="molecule" id="ethanol"
 smiles: "CCO"
@@ -16,18 +16,23 @@ name: Ethanol
 showFormula: true
 :::
 
-Two carbons, one oxygen — and six hydrogens that nobody drew. The formula underneath counts them for you.
+:::widget type="numeric-input" id="ethanol-hidden-h"
+prompt: How many hydrogens are attached to the carbon at the bend?
+answer: 2
+hint: Count the two single bonds already drawn. This carbon needs four bonds in total.
+explanation: 'The bend is CH₂. Add its two hydrogens to the three in CH₃ and the one in OH to get six, just as the formula predicts.'
+:::
 
 :::widget type="multiple-choice" id="skeletal-why"
 prompt: Why are hydrogens on carbon usually left out of a structural drawing?
 options:
   - text: They are not really part of the molecule
     explanation: 'They are fully part of the molecule — in ethanol they are most of its atoms. They are left out because you can work them out, not because they are absent.'
-  - text: Carbon always makes four bonds, so the number of hydrogens follows from the drawing
+  - text: Each carbon in these structures makes four bonds, so the number of hydrogens follows from the drawing
     correct: true
   - text: They are too small to draw
     explanation: 'Size is not the reason. Hydrogens on oxygen and nitrogen are routinely drawn, and those are just as small. What makes the ones on carbon safe to omit?'
-hint: 'How many bonds does a carbon atom always make?'
+hint: 'How many bonds does each carbon in ethanol make?'
 explanation: 'Carbon makes four bonds. Count the lines already drawn at a carbon, and whatever is missing from four must be hydrogens — so drawing them adds clutter without adding any information.'
 :::
 

@@ -49,7 +49,7 @@ answer:
   kind: keys
   accept: [["G4"]]
 hint: 'Find middle C (C4) by the black-key pattern, then count up the white keys — C, D, E, F, G.'
-explanation: 'G4 is five white keys above middle C — C, D, E, F, G. It is also the white key between the first and second black keys of the group of three. That is the same G as the note on the second line of the staff.'
+explanation: 'G4 is the fifth white key counting middle C as the first — C, D, E, F, G. It is also the white key between the first and second black keys of the group of three. That is the same G as the note on the second line of the staff.'
 :::
 
 ## Building a chord
@@ -57,7 +57,7 @@ explanation: 'G4 is five white keys above middle C — C, D, E, F, G. It is also
 Three notes, every other letter: C, E, G. That is a **C major triad**, the first chord most people learn.
 
 :::widget type="keyboard" id="kb-c-major"
-prompt: Press **C4, E4 and G4** together, then Check.
+prompt: C4 is already selected. Add **E4** and **G4** one at a time, then press Check.
 range: [C4, C6]
 given: [C4]
 answer:
@@ -78,8 +78,21 @@ abc: |
 
 ## Minor, by one small change
 
+A **semitone** is the distance from one key to the very next key, black or white. Two semitones make a **tone**. Try the two white keys that have no black key between them in the middle of the first octave.
+
+:::widget type="keyboard" id="kb-half-step"
+prompt: Play E4, then play the key one semitone higher.
+range: [C4, C5]
+labels: all
+answer:
+  kind: sequence
+  accept: [["E4", "F4"]]
+hint: Look at the gap between the groups of two and three black keys.
+explanation: 'E and F touch with no black key between them, so they are one semitone apart. B and C work the same way. From E, one semitone down lands on a black key called E♭ or D♯.'
+:::
+
 :::widget type="keyboard" id="kb-c-minor"
-prompt: Move the middle note down one key — including black keys — to make **C minor**. Press all three notes.
+prompt: Start with C4, E4 and G4. Lower just the E by one semitone to make **C minor**. Select the three notes of the new chord, then press Check.
 range: [C4, C6]
 answer:
   kind: keys

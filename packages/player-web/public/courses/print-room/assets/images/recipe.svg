@@ -3,7 +3,7 @@
   <rect width="660" height="200" rx="14" fill="#ffebc6"/>
   <g fill="#008779"><circle cx="90" cy="78" r="50"/><circle cx="210" cy="78" r="50"/><circle cx="330" cy="78" r="50"/></g>
   <g fill="#183338"><circle cx="450" cy="78" r="50"/><circle cx="570" cy="78" r="50"/></g>
-  <g font-family="sans-serif" font-weight="bold" font-size="24" fill="#183338" text-anchor="middle">
-    <text x="210" y="170">3 TEAL</text><text x="510" y="170">2 NAVY</text>
+  <g font-family="sans-serif" font-weight="bold" font-size="32" fill="#183338" text-anchor="middle">
+    <text x="210" y="176">3 TEAL</text><text x="510" y="176">2 NAVY</text>
   </g>
 </svg>

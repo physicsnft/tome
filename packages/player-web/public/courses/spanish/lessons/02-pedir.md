@@ -6,7 +6,7 @@ summary: A real café exchange, from "¿qué desea?" to "¿algo más?".
 
 # Pedir — Ordering a Drink
 
-Here is the vocabulary you need. Tap to listen, flip to check.
+Here is the vocabulary you need. Press play to listen, then flip the card to check.
 
 :::widget type="flashcards" id="pedir-cards"
 spaced: true
@@ -84,7 +84,7 @@ explanation: '*¿Algo más?* is literally *something more?* — the waiter''s st
 
 ## Now you
 
-Write the customer's full order, exactly as you hear it.
+Write just the drink request you hear in this short clip, including the polite ending.
 
 :::widget type="dictation" id="pedir-dictado"
 audio:

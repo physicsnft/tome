@@ -1,7 +1,8 @@
 {
   "formatVersion": "1.0.0-rc.9",
   "id": "courses.tome.print-room",
-  "version": "1.0.0",
+  "version": "1.0.2",
+  "changelog": "Enlarged the recipe and print dimensions for small screens.",
   "title": "The Print Room",
   "subtitle": "Ratios, scale and a poster commission",
   "description": "Take a small sketch to a festival poster. Mix a two-colour ink, resize the artwork without distortion, estimate coverage and prepare a production ticket for a print run. All you need is multiplication and division.",

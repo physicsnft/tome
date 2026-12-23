@@ -6,7 +6,7 @@ summary: One piece, two targets.
 
 # The Fork
 
-A **fork** attacks two things at once. Your opponent can save one; you take the other. Knights are the classic forking piece because they attack squares nothing else covers.
+A **fork** is a move that attacks two or more targets at once. A knight can jump over other pieces to deliver one. Before counting your winnings, check whether your opponent can capture the attacker, save both targets or give check.
 
 :::widget type="board" id="fork-demo"
 prompt: |
@@ -32,7 +32,7 @@ explanation: 'Check comes first. Black must move the king, and no king move also
 
 ## The knight's reach
 
-A knight on a light square always lands on a dark square, and it attacks eight squares in an L-shape. Internalise the pattern — forks hide in it.
+A knight moves two squares along a rank or file and one square to the side. It always changes square colour. From the centre it can reach eight squares.
 
 :::widget type="board" id="fork-reach"
 prompt: Select **all** the squares this knight attacks, then press Check.
@@ -50,7 +50,7 @@ explanation: 'Two squares in one direction and one to the side, in all eight com
 ## Find the fork
 
 :::widget type="board" id="fork-puzzle-1"
-prompt: White to move. Find the knight fork that wins material.
+prompt: White to move. Fork the king and rook with the knight. Select the knight, then its destination.
 rows: 8
 cols: 8
 pieces:
@@ -94,6 +94,9 @@ orientation: flipped
 pieces:
   - { at: e5, glyph: "♟" }
   - { at: g8, glyph: "♚" }
+  - { at: f7, glyph: "♟" }
+  - { at: g7, glyph: "♟" }
+  - { at: h7, glyph: "♟" }
   - { at: d3, glyph: "♘" }
   - { at: f3, glyph: "♖" }
   - { at: g1, glyph: "♔" }
@@ -101,9 +104,9 @@ answer:
   kind: move
   accept: [e5e4, e5-e4]
 hint: 'A pawn captures diagonally forward. Where could this pawn step to so that it attacks two pieces at once?'
-explanation: '…e4 attacks the knight on d3 and the rook on f3 at once, and neither can capture it — the knight does not reach e4, and the rook moves only in straight lines. White can save one piece; the other is lost to a pawn, which is the best trade a fork can offer.'
+explanation: '…e4 attacks the knight on d3 and the rook on f3 at once, and neither can capture it — the knight does not reach e4, and the rook moves only in straight lines. Could White gain time with a rook check? The pawn on g7 blocks the g-file, so Rg3 gives no check. Black can take the knight on d3 after that move.'
 :::
 
 :::checkpoint
-You can see forks. Next: the pin, which is the same idea standing still.
+When you spot a fork, look for the best reply before playing it. Next, see how a pin limits the replies your opponent can play.
 :::

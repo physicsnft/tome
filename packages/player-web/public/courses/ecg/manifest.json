@@ -1,7 +1,7 @@
 {
   "formatVersion": "1.0.0-rc.2",
   "id": "courses.tome.reading-the-ecg",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "title": "Reading the ECG",
   "subtitle": "Rate, rhythm and intervals, one strip at a time",
   "description": "A systematic first pass at the 12-lead ECG: name the waves, measure the intervals, calculate the rate, and recognise five rhythms. Every trace in this course is computer-generated for teaching, not a recording of a patient. This is educational material and not a clinical decision aid.",
@@ -19,7 +19,7 @@
   "estimatedMinutes": 55,
   "cover": "assets/images/cover.png",
   "assetsByAuthor": true,
-  "changelog": "Author shown as Tome.",
+  "changelog": "Hid answers during wave labelling and added spatial descriptions.",
   "structure": [
     {
       "id": "waves",
@@ -46,7 +46,7 @@
     "assets/images/rhythm-normal.svg": "sha256:3001a35fa3eab1dedc506f18ec5c1594cb104d3671bb8314b676c023b28a70d8",
     "assets/images/rhythm-tachy.svg": "sha256:ae26829b529ddf9842d809eec4e9d7018bc513af7467eb5b1f88f232370296b2",
     "assets/images/st-elevation.svg": "sha256:a7668711fc3c02dfda7f79e54031623e2b53886ae1948b19a99fa5330106abc1",
-    "lessons/01-the-complex.md": "sha256:3a1392de1925ba103e53542ed8c8a0664f32769b30c0cc9ab5753fadf4d05c61",
+    "lessons/01-the-complex.md": "sha256:05403e1c41f16831e4189291617b2898c30509cc55ebb519847ce38e07238ab1",
     "lessons/02-intervals.md": "sha256:751c7be645081003ae74ec96950688287508255ca0920ae8d11102f705a9c295",
     "lessons/03-rate-and-rhythm.md": "sha256:4fa78af5adc88ebd4d670649380ae0d493a398fa864d77174d9bd6189af44b38"
   }

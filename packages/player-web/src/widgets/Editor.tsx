@@ -11,7 +11,7 @@ import { javascript } from '@codemirror/lang-javascript';
 const theme = EditorView.theme({
   '&': { backgroundColor: '#1b2030', color: '#e7e9f0', fontSize: '0.86rem' },
   '.cm-content': { fontFamily: 'var(--mono)', padding: '0.7rem 0', caretColor: '#fff' },
-  '.cm-gutters': { backgroundColor: '#1b2030', color: '#5c647a', border: 'none', paddingLeft: '0.4rem' },
+  '.cm-gutters': { backgroundColor: '#1b2030', color: '#a9b5ce', border: 'none', paddingLeft: '0.4rem' },
   '.cm-activeLine': { backgroundColor: '#252b3d' }, '.cm-activeLineGutter': { backgroundColor: '#252b3d' },
   '&.cm-focused': { outline: 'none', boxShadow: 'inset 0 0 0 2px var(--ink-primary)' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: '#3b4a7a !important' },
@@ -29,7 +29,7 @@ export function Editor({ value, onChange, language, readOnly = false }: { value:
       state: EditorState.create({
         doc: value,
         extensions: [
-          lineNumbers(), highlightSpecialChars(), history(), drawSelection(), indentOnInput(), bracketMatching(), closeBrackets(), highlightActiveLine(),
+          lineNumbers(), EditorView.lineWrapping, highlightSpecialChars(), history(), drawSelection(), indentOnInput(), bracketMatching(), closeBrackets(), highlightActiveLine(),
           keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
           language === 'python' ? python() : javascript(),
           syntaxHighlighting(classHighlighter), theme, EditorState.tabSize.of(4),

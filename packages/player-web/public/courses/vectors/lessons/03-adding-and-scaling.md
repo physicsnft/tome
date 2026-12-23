@@ -21,12 +21,12 @@ params:
   - {name: ay, min: -5, max: 5, step: 0.5, default: 1}
   - {name: bx, min: -5, max: 5, step: 0.5, default: 1}
   - {name: by, min: -5, max: 5, step: 0.5, default: 2}
-view: {x: [-6, 6], y: [-6, 6]}
+view: {x: [-12, 12], y: [-12, 12]}
 shapes:
   - {kind: vector, to: [ax, ay], label: $\vec a$, color: blue}
-  - {kind: vector, from: [ax, ay], to: [ax + bx, ay + by], label: $\vec b$, color: green}
+  - {kind: vector, from: [ax, ay], to: [ax + bx, ay + by], color: green}
   - {kind: vector, to: [ax + bx, ay + by], label: $\vec a + \vec b$, color: red}
-  - {kind: vector, to: [bx, by], color: green, dashed: true}
+  - {kind: vector, to: [bx, by], label: $\vec b$, color: green, dashed: true}
   - {kind: vector, from: [bx, by], to: [ax + bx, ay + by], color: blue, dashed: true}
   - {kind: point, at: [ax, ay], bind: [ax, ay], color: blue}
   - {kind: point, at: [bx, by], bind: [bx, by], color: green}
@@ -47,11 +47,11 @@ $$2\vec a = (6, 2), \qquad -\tfrac12 \vec a = (-1.5,\; -0.5)$$
 
 :::widget type="slider-explore" id="explore-scale"
 params:
-  - {name: k, min: -3, max: 3, step: 0.25, default: 1, label: $k$}
+  - {name: k, min: -3, max: 3, step: 0.25, default: 2, label: $k$}
 geometry:
-  view: {x: [-10, 10], y: [-4, 4]}
+  view: {x: [-11, 11], y: [-4, 4]}
   shapes:
-    - {kind: vector, to: [3, 1], label: $\vec a$, color: muted, dashed: true}
+    - {kind: vector, to: [3, 1], color: muted, dashed: true}
     - {kind: vector, to: [3 * k, 1 * k], label: $k\vec a$, color: primary}
 outputs:
   - {label: $x$ component, expr: k * 3, precision: 2}
@@ -59,6 +59,12 @@ outputs:
   - {label: Length, expr: abs(k) * sqrt(10), precision: 3}
 caption: The dashed arrow is the original $\vec a = (3,1)$. Watch what happens as $k$ passes through zero.
 :::
+
+## Subtraction
+
+Subtracting $\vec b$ means adding its opposite, $-\vec b$. Subtract each pair of components in the same order.
+
+$$(3,1) - (1,2) = (3-1, 1-2) = (2,-1)$$
 
 ## Practice
 

@@ -63,7 +63,7 @@ name = input()
 print("Hello, " + name + "!")
 ```
 
-If the user types `Ada`, the program prints `Hello, Ada!`. In the exercises, the text the program reads comes from the **stdin** box in the console.
+If the user types `Ada`, the program prints `Hello, Ada!`. For **Run**, enter a name in the **stdin** box in the console. **Submit** tries several names automatically.
 
 :::widget type="code-exercise" id="ex-three-lines"
 language: python
@@ -80,6 +80,7 @@ prompt: |
 starterCode: |
   name = input()
   # print the three lines below
+stdin: Ada
 grading: output
 outputMatch: lines
 cases:

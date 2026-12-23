@@ -52,7 +52,7 @@ export function Dictation({ def, courseId, assetUrl }: WidgetProps<Def>) {
     <Frame kind="Dictation" complete={st.complete} audio={def.audio} assetUrl={assetUrl} attemptKey={attempts}>
       {def.prompt && <div className="prompt"><Md src={def.prompt} block /></div>}
       <form className="row" onSubmit={(e) => { e.preventDefault(); if (!st.complete) check(); }}>
-        <input className="input wide" value={text} onChange={(e) => { setText(e.target.value); setOk(null); }} disabled={st.complete} aria-label="What you heard" placeholder="Type what you hear…" autoCapitalize="sentences" spellCheck={false} />
+        <input className="input wide" value={text} onChange={(e) => { setText(e.target.value); setOk(null); setResult(null); }} disabled={st.complete} aria-label="What you heard" placeholder="Type what you hear…" autoCapitalize="sentences" spellCheck={false} />
         {!st.complete && <button className="btn primary" type="submit" disabled={!text.trim()}>Check</button>}
       </form>
       {result && (

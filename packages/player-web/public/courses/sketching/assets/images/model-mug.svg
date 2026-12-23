@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <title>Mug construction and finished contour</title>
+  <g stroke="#98a4b8" fill="none" stroke-width="2">
+    <path d="M360 60V540 M185 145H535V454H185Z"/>
+    <ellipse cx="360" cy="454" rx="175" ry="56"/>
+  </g>
+  <g fill="none" stroke="#24304b" stroke-width="5">
+    <ellipse cx="360" cy="145" rx="175" ry="49"/>
+    <ellipse cx="360" cy="145" rx="158" ry="38" stroke-width="3"/>
+    <path d="M185 145 V454 A175 56 0 0 0 535 454 V145"/>
+    <path d="M535 171 C752 156 738 420 535 438 M535 217 C683 205 681 379 535 398"/>
+  </g>
+</svg>

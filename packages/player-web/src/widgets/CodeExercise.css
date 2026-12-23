@@ -1,0 +1,16 @@
+/* Keep the editor and its console inside the same column at phone widths. */
+.widget .ide { grid-template-columns: minmax(0, 1fr); }
+.ide .console-bar { flex-wrap: wrap; gap: 0.4rem; }
+.ide .stdin { min-width: 0; }
+.ide .stdin input { min-width: 0; }
+.ide .stdin input::placeholder { color: #a9b5ce; }
+.ide .editor .tok-comment, .ide .console-out .dim { color: #a9b5ce; }
+.ide .console-out, .results .result-detail { overflow-wrap: anywhere; }
+
+/* The editor is nearly the same colour as a dark lesson card. */
+:root[data-theme="dark"] .ide,
+:root[data-theme="dark"] .ide .stdin input { border-color: var(--control-rule); }
+:root[data-theme="dark"] .ide .console { border-top-color: #586786; }
+:root[data-theme="dark"] .ide .console-bar { border-bottom-color: #45516d; }
+:root[data-theme="dark"] .ide :is(.console-bar .eyebrow, .stdin) { color: var(--ink-2); }
+:root[data-theme="dark"] .ide:focus-within { border-color: var(--ink-primary); }

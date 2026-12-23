@@ -1,0 +1,32 @@
+/* Type sizes here are SVG units, scaled with their board or keyboard. */
+svg.board .coords text { font-size: 17px; font-weight: 600; fill: var(--ink); dominant-baseline: central; }
+svg.board .piece { stroke-width: 3; }
+.keyboard .kbd-label { fill: #293245; font-weight: 600; }
+@media (max-width: 520px) {
+  svg.board .coords text { font-size: 26px; }
+  svg.board .piece { stroke-width: 4; }
+}
+
+/* Board squares stay tan in either theme. Keep marks dark on the board, but
+   leave the rank and file text light against the surrounding dark page. */
+:root[data-theme="dark"] svg.board {
+  --ink-primary: #173da7;
+  --ink-secondary: #6231aa;
+  --accent: #914000;
+  --c-red: #b31f22;
+  --c-green: #00653d;
+  --c-blue: #113999;
+  --c-orange: #984300;
+}
+svg.board .board-selection { stroke-width: 3; }
+svg.board .hit:focus-visible { stroke-dasharray: 6 3; }
+
+/* The given key is a reference. Distinguish it from the learner's notes. */
+svg.keyboard rect.white.on { fill: #274cba; }
+svg.keyboard rect.black.on { fill: #426cf0; }
+svg.keyboard rect.white.on + .kbd-label { fill: white; }
+svg.keyboard rect.on.given { fill: #fac96c; }
+svg.keyboard rect.white.on.given + .kbd-label { fill: #392607; }
+.keyboard .kbd-key:focus-visible rect.on { stroke: #f5bb34; }
+.keyboard .kbd-key:focus-visible rect.given { stroke: #274cba; }
+:root[data-theme="dark"] .score g.score-marked { --accent: #994100; }

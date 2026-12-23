@@ -6,7 +6,7 @@ summary: The greetings you will hear a hundred times a day.
 
 # Saludos — Hello and Goodbye
 
-Spanish greetings change with the time of day. Listen to each one before you read it — your ear should meet the word before your eye does.
+Spanish greetings change with the time of day. Press play, say the greeting aloud, then flip the card to check its meaning.
 
 :::widget type="flashcards" id="saludos-cards"
 spaced: true
@@ -15,9 +15,9 @@ cards:
   - front: { text: "**Hola**", audio: assets/audio/hola.mp3 }
     back: Hello — any time of day
   - front: { text: "**Buenos días**", audio: assets/audio/buenos-dias.mp3 }
-    back: Good morning — until lunch, around 2 pm
+    back: Good morning
   - front: { text: "**Buenas tardes**", audio: assets/audio/buenas-tardes.mp3 }
-    back: Good afternoon — from lunch until dark
+    back: Good afternoon
   - front: { text: "**Buenas noches**", audio: assets/audio/buenas-noches.mp3 }
     back: Good evening *and* good night
   - front: { text: "**Adiós**", audio: assets/audio/adios.mp3 }
@@ -26,8 +26,8 @@ cards:
     back: See you later — the everyday goodbye
 :::
 
-:::note title="Why días is plural"
-Spanish wishes you *good days*, not a good day. Nobody knows quite why; just enjoy the generosity.
+:::note title="Buenos or buenas?"
+The ending changes to match the noun. Pair **buenos** with *días* and **buenas** with *tardes* and *noches*. Try saying all three without looking.
 :::
 
 ## Which one did you hear?
@@ -45,11 +45,11 @@ options:
   - text: Buenas noches
     explanation: '*Buenas noches* ends in *noches*, with an *o* and a *ch*. Listen again to the second word.'
 hint: 'Listen to the second word. Is it *días*, *tardes* or *noches*?'
-explanation: '*Tardes* means afternoon. Spaniards say *buenas tardes* from lunch, around 2 pm, until it gets dark. Notice *buenas* rather than *buenos*: *tarde* is feminine, while *día* is masculine, hence *buenos días*.'
+explanation: '*Tardes* means afternoon. The switch from morning to afternoon greetings varies by place and routine. Notice *buenas* rather than *buenos*: *tarde* is feminine, while *día* is masculine, hence *buenos días*.'
 :::
 
 :::widget type="multiple-choice" id="saludos-hear-2"
-prompt: Tap each option to hear it. Which one means **see you later**?
+prompt: Press play beside each option to hear it. Which one means **see you later**?
 options:
   - text: Adiós
     audio: assets/audio/adios.mp3
@@ -67,7 +67,7 @@ explanation: '*Hasta luego* is literally *until later*. It is the everyday goodb
 ## Polite words
 
 :::widget type="matching" id="saludos-match"
-prompt: Match each phrase with its meaning. Tap a phrase to hear it.
+prompt: Match each phrase with its meaning. Press play to hear a phrase before selecting it.
 pairs:
   - left: { text: Gracias, audio: assets/audio/gracias.mp3 }
     right: Thank you
@@ -83,7 +83,7 @@ explanation: 'These four come in pairs in real conversations. *Gracias* is answe
 
 ## Write what you hear
 
-Your first dictation. Accents matter in Spanish — *día* with an accent is a day; without it, it is nothing. Type them if you can (hold the key on a phone keyboard).
+Your first dictation. Try typing the accent in *día*. On a phone, hold down **i** and choose **í**.
 
 :::widget type="dictation" id="saludos-dictation"
 audio:

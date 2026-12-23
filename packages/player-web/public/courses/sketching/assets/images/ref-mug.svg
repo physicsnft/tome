@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <title>Red mug with an oval rim and curved handle</title>
+  <rect width="800" height="600" fill="#eef0f5"/>
+  <ellipse cx="388" cy="498" rx="238" ry="50" fill="#ccd1dd"/>
+  <path d="M518 195 C737 172 731 408 518 418" stroke="#a13220" stroke-width="45" fill="none"/>
+  <path d="M518 189 C737 166 731 402 518 412" stroke="#c64b32" stroke-width="37" fill="none"/>
+  <path d="M185 145 V454 A175 56 0 0 0 535 454 V145Z" fill="#c64b32"/>
+  <path d="M215 174 V475 Q235 486 258 488 V183Z" fill="#e97358"/>
+  <ellipse cx="360" cy="145" rx="175" ry="49" fill="#fff1df"/>
+  <ellipse cx="360" cy="145" rx="158" ry="38" fill="#613626"/>
+  <path d="M209 154 C251 123 468 123 511 154 C489 193 232 193 209 154Z" fill="#412721"/>
+</svg>

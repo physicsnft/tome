@@ -3,6 +3,7 @@ import { Md } from '../render/Inline.tsx';
 import { useWidgetState } from '../lib/progress.ts';
 import { runPython, warmup, type RunResult } from '../lib/sandbox.ts';
 import { Frame, Feedback } from './common.tsx';
+import './CodeExercise.css';
 import { Editor } from './Editor.tsx';
 import { Code } from '../render/highlight.tsx';
 import type { WidgetProps } from './index.tsx';
@@ -40,7 +41,7 @@ export function CodeExercise({ def, courseId }: WidgetProps<Def>) {
 
   if (def.language !== 'python') return <Frame kind="Code"><div className="placeholder">Only Python is available in this prototype.</div></Frame>;
 
-  const doRun = async () => { setBusy('run'); setOutcomes(null); const r = await runPython(code, stdin, undefined, timeout); setRun(r); setBusy(null); persist(); };
+  const doRun = async () => { if (!st.complete) persist(); setBusy('run'); setOutcomes(null); const r = await runPython(code, stdin, undefined, timeout); setRun(r); setBusy(null); };
 
   const doSubmit = async () => {
     setBusy('submit'); setRun(null);
@@ -68,7 +69,7 @@ export function CodeExercise({ def, courseId }: WidgetProps<Def>) {
     <Frame kind="Code exercise · Python" complete={st.complete}>
       <div className="prompt"><Md src={def.prompt} block /></div>
       <div className="ide">
-        <Editor value={code} onChange={setCode} language="python" readOnly={st.complete} />
+        <Editor value={code} onChange={setCode} language="python" readOnly={st.complete || busy === 'submit'} />
         <div className="console">
           <div className="console-bar"><span className="eyebrow">Console</span><label className="stdin">stdin <input value={stdin} onChange={(e) => setStdin(e.target.value)} placeholder="input for Run" /></label></div>
           <pre className="console-out">{busy === 'run' ? 'Running…' : run ? <>{run.stdout}{run.stderr && <span className="err">{run.stderr}</span>}{run.error && <span className="err">{run.error}</span>}{!run.stdout && !run.error && !run.stderr && <span className="dim">(no output)</span>}</> : <span className="dim">Press Run to see output.</span>}</pre>
@@ -78,11 +79,11 @@ export function CodeExercise({ def, courseId }: WidgetProps<Def>) {
         <button className="btn" onClick={doRun} disabled={!!busy}>Run</button>
         <button className="btn primary" onClick={doSubmit} disabled={!!busy || st.complete}>{busy === 'submit' ? 'Checking…' : 'Submit'}</button>
         <span className="spacer" />
-        {def.hints && hints < def.hints.length && <button className="btn ghost" onClick={() => { setHints(hints + 1); persist({ hints: hints + 1 }); }}>Hint ({hints}/{def.hints.length})</button>}
+        {!st.complete && !busy && def.hints && hints < def.hints.length && <button className="btn ghost" onClick={() => { setHints(hints + 1); persist({ hints: hints + 1 }); }}>Hint ({hints}/{def.hints.length})</button>}
         {canReveal && !showSolution && <button className="btn ghost" onClick={() => setShowSolution(true)}>Show solution</button>}
-        {(def as any).resetable !== false && <button className="btn ghost" onClick={() => { setCode(def.starterCode ?? ''); setRun(null); setOutcomes(null); }}>Reset</button>}
+        {!st.complete && (def as any).resetable !== false && <button className="btn ghost" disabled={!!busy} onClick={() => { setCode(def.starterCode ?? ''); persist({ code: def.starterCode ?? '' }); setRun(null); setOutcomes(null); }}>Reset</button>}
       </div>
-      {hints > 0 && <ul className="hints">{def.hints!.slice(0, hints).map((h, i) => <li key={i}><Md src={h} /></li>)}</ul>}
+      {hints > 0 && def.hints && <ul className="hints">{def.hints!.slice(0, hints).map((h, i) => <li key={i}><Md src={h} /></li>)}</ul>}
       {outcomes && (
         <ul className="results">
           {outcomes.map((o, i) => <li key={i} className={o.ok ? 'ok' : 'no'}><span className="tick">{o.ok ? '✔' : '✘'}</span><div><div className="result-name">{o.name}{o.hidden && <span className="dim"> · hidden</span>}</div>{!o.ok && <pre className="result-detail">{o.hidden ? 'Hidden test failed.' : o.detail}</pre>}</div></li>)}

@@ -14,24 +14,24 @@ $$|\vec v| = \sqrt{v_x^2 + v_y^2} = \sqrt{3^2 + 4^2} = \sqrt{25} = 5$$
 The length of a vector is called its **magnitude** or **norm**, written $|\vec v|$ or $\|\vec v\|$.
 
 :::tip title="Why the square root?"
-Squaring makes both components positive, so a vector pointing south-west is exactly as long as one pointing north-east. The square root undoes the squaring so the units come out right: blocks, not blocks².
+A number and its negative have the same square. Reversing a vector keeps its length, even when one component is zero. The square root undoes the squaring so the units come out right: blocks, not blocks².
 :::
 
 :::widget type="slider-explore" id="explore-length"
 params:
-  - {name: vx, min: -6, max: 6, step: 0.5, default: 3, label: $v_x$}
-  - {name: vy, min: -6, max: 6, step: 0.5, default: 4, label: $v_y$}
+  - {name: vx, min: -12, max: 12, step: 0.5, default: 3, label: $v_x$}
+  - {name: vy, min: -12, max: 12, step: 0.5, default: 4, label: $v_y$}
 geometry:
-  view: {x: [-6, 6], y: [-6, 6]}
+  view: {x: [-13, 13], y: [-13, 13]}
   shapes:
     - {kind: polygon, points: [[0, 0], [vx, 0], [vx, vy]], color: muted, fill: 0.15}
     - {kind: vector, to: [vx, vy], label: $\vec v$, color: primary}
     - {kind: segment, from: [0, 0], to: [vx, 0], label: $v_x$, color: orange}
-    - {kind: segment, from: [vx, 0], to: [vx, vy], label: $v_y$, color: orange}
+    - {kind: segment, from: [vx, 0], to: [vx, vy], label: $v_y$, color: green}
 outputs:
   - {label: $v_x^2 + v_y^2$, expr: vx^2 + vy^2, precision: 2}
   - {label: $|\vec v|$, expr: sqrt(vx^2 + vy^2), precision: 3}
-caption: The arrow is the hypotenuse of a right triangle. Try to find a vector with integer coordinates and integer length other than $(3,4)$.
+caption: Try $(6,8)$. What happens to the length when both components double? Now try $(5,12)$ and compare your result with the next exercise.
 :::
 
 ## Your turn

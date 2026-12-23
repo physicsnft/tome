@@ -8,6 +8,11 @@ summary: Numbers one to ten, prices, and asking for the bill.
 
 ## Uno a diez
 
+Count on your fingers as you say each group. Then cover the list and try the exercise.
+
+- 1 *uno*, 2 *dos*, 3 *tres*, 4 *cuatro*, 5 *cinco*
+- 6 *seis*, 7 *siete*, 8 *ocho*, 9 *nueve*, 10 *diez*
+
 :::widget type="ordering" id="cuenta-ordering"
 prompt: Tap to listen, then put the numbers in order from one to ten.
 items:
@@ -27,7 +32,7 @@ explanation: 'Uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez. Two
 
 ## Prices
 
-Prices are said as *euros con céntimos*: €3.50 is **tres euros con cincuenta**. You only need to catch the first number for now.
+Prices are said as *euros con céntimos*: €3.50 is **tres euros con cincuenta**. For the first two clips, listen for the whole euros. Then listen after **con** for the cents. You’ll hear *diez* (10), *veinte* (20), *cincuenta* (50) and *ochenta* (80) in this lesson.
 
 :::widget type="numeric-input" id="cuenta-precio-1"
 audio:
@@ -45,10 +50,21 @@ audio:
   src: assets/audio/precio-3.mp3
   transcript: Son siete euros con cincuenta.
   playLimit: 3
-prompt: And this one?
+prompt: How many whole euros do you hear this time?
 answer: 7
 hint: 'Listen for the number word after *son*. You learned the numbers from one to ten above.'
 explanation: '*Son **siete** euros con cincuenta*: €7.50. *Siete* (7) is easy to confuse with *seis* (6). Listen for the second syllable, which *seis* does not have: SIE-te.'
+:::
+
+:::widget type="numeric-input" id="cuenta-total" required=false
+audio:
+  src: assets/audio/precio-2.mp3
+  transcript: Son cinco euros con diez.
+  playLimit: 3
+prompt: Now enter the full price in euros, including the cents.
+answer: 5.1
+hint: 'Write the euros before the decimal point and the cents as two digits after it.'
+explanation: '*Cinco euros* gives you €5. Add *diez* cents (€0.10) for a total of €5.10.'
 :::
 
 ## A second conversation
@@ -71,7 +87,7 @@ options:
   - text: Night — they order a beer
     explanation: 'Nobody orders a beer — the customer asks for an orange juice and a croissant. Listen to the greeting instead.'
 hint: 'Listen to the very first words of the conversation.'
-explanation: 'The customer opens with *buenas tardes*, which is used from lunch until dark — so it is afternoon. The greeting is often the only clue to the time of day in a conversation, which is why it is worth getting right yourself.'
+explanation: 'The customer opens with *buenas tardes*, an afternoon greeting. The greeting is often the only clue to the time of day in a conversation, which is why it is worth getting right yourself.'
 :::
 
 :::widget type="multiple-choice" id="cuenta-dialogo-2-q2"
@@ -84,7 +100,7 @@ options:
   - text: "€4.50"
     explanation: 'The euros are right, but listen to the cents again — *con veinte*, not *con cincuenta*.'
 hint: 'Listen for *son … euros con …* at the very end.'
-explanation: '*Son cuatro euros con veinte*: four euros and twenty cents, €4.20. *Veinte* is 20 — one step beyond the numbers from this lesson, but it sounds like *twenty* if you listen for the *v*.'
+explanation: '*Son cuatro euros con veinte*: four euros and twenty cents, €4.20. *Veinte* is 20, so the cents add €0.20 to the four euros.'
 :::
 ::::
 
@@ -110,7 +126,7 @@ maxSeconds: 10
 rubric:
   - "*Cuenta* has two syllables: **cuen**-ta"
   - I said *gracias* at the end
-explanation: '*Cuenta* has two syllables, CUEN-ta. The *ue* is said together as one sound, not *cu-en-ta*. Ending with *gracias* is not optional in Spain; it is what makes the request polite rather than abrupt.'
+explanation: '*Cuenta* has two syllables, CUEN-ta. The *ue* is said together as one sound, not *cu-en-ta*. Finish with *gracias* to thank the server.'
 :::
 
 :::checkpoint

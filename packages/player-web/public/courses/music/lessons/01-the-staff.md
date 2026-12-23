@@ -6,7 +6,7 @@ summary: Five lines, and everything that sits on them.
 
 # The Staff
 
-Music is written on five lines. A note's **vertical position** says which pitch; its **shape** says how long. Nothing else on the page matters until you can read those two things.
+Music is written on five lines. The **clef** at the left tells you how to read the pitches. In the treble clef below, the second line from the bottom is G. A note’s **vertical position** shows its pitch and its **shape** shows how long it lasts.
 
 Here is a C major scale, going up and coming back down. Press play and watch the notes light up as they sound.
 
@@ -33,7 +33,7 @@ answer:
   kind: note
   accept: ["2:4"]
 hint: The last note of the second bar.
-explanation: 'The higher a note sits on the staff, the higher it sounds, so the highest note is the last one in bar 2. Its letter is lower-case *c* in the notation — C again, an octave (eight steps) above the C the scale started on. The scale ends where it began, one octave up.'
+explanation: 'The higher a note sits on the staff, the higher it sounds, so the highest note is the last one in bar 2. Its letter is lower-case *c* in the notation — C again, an octave above the starting C. Count both ends and you get eight notes separated by seven steps. The scale ends where it began, one octave up.'
 :::
 
 ## Line, space, line, space
@@ -55,7 +55,7 @@ explanation: 'Every other move goes from a line to the next space or a space to 
 :::
 
 :::note title="Why letters stop at G"
-Music uses only seven letters, A to G, and then starts again. Two notes with the same letter sound so alike that we treat them as the same note in a different register — an *octave* apart.
+Music uses only seven letters, A to G, and then starts again. From one C to the next higher C is an *octave*. Sing C, D, E, F, G, A, B, C along with the first two bars above.
 :::
 
 ## How long is a note?

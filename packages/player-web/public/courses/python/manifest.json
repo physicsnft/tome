@@ -1,7 +1,7 @@
 {
   "formatVersion": "1.0.0-rc.1",
   "id": "courses.tome.python-first-steps",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "title": "Python: First Steps",
   "subtitle": "From print() to your first loops",
   "description": "Learn the fundamentals of Python by writing real programs in the built-in editor. Covers printing, variables and numbers, strings, conditionals and loops. Each lesson ends with coding exercises that are checked automatically.",
@@ -20,7 +20,7 @@
   "estimatedMinutes": 60,
   "assetsByAuthor": true,
   "cover": "assets/images/cover.webp",
-  "changelog": "Author shown as Tome.",
+  "changelog": "Reformatted code samples and separated explanations from long lines of Python.",
   "structure": [
     {
       "id": "getting-started",
@@ -41,10 +41,10 @@
   ],
   "license": "CC-BY-4.0",
   "contentHashes": {
-    "assets/images/cover.webp": "sha256:d60bd478c96b54226caa562409f7e1dc7b982c356027947b60c216678fd60d00",
-    "lessons/01-hello-python.md": "sha256:429757c675d4d5eafa932415d59b0ff0c568fe67938816767b4a21435c99432e",
-    "lessons/02-variables-and-numbers.md": "sha256:bd89228bac422447049e358a45526efa4dce564a1fd8ac8fac58caeea2be3714",
-    "lessons/03-strings-and-input.md": "sha256:57c6cfc0a7dca681d7a5b0039bfe9f882f87b40aa808e367d123a5df464913f3",
-    "lessons/04-decisions-and-loops.md": "sha256:1021223b8660c6646e9201a2d01f2deba449417ee9249b888b46cf0603cd63e8"
+    "assets/images/cover.webp": "sha256:9c318f25aac94ebce28eea2ab0749f9245ddd2ebeb2d89834b2f7c06a55c4900",
+    "lessons/01-hello-python.md": "sha256:053de60ed0f5005771a4425635c83c503193fd20f8b85a752972eabf302b496c",
+    "lessons/02-variables-and-numbers.md": "sha256:abe33b71c91a1605feb80fa66a1a5b5e12a31a5b27e00bbdf3064e1e0bb85325",
+    "lessons/03-strings-and-input.md": "sha256:e2910c9315a6e3da5ae9be2c1982434f86b6cbfa2718290fca29e8cdd662845f",
+    "lessons/04-decisions-and-loops.md": "sha256:eacb78483159c9743f9c3a6c382d86883f5d4d22035134b7547431f591cf2255"
   }
 }

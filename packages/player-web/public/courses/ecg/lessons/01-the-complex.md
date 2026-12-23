@@ -51,18 +51,21 @@ image: assets/images/complex-normal.svg
 alt: The same single complex, to be labelled.
 prompt: Now label all three waves. Tap a label, then tap the wave it names.
 outline: always
-showLabels: always
+showLabels: after
 regions:
   - id: p-wave
     label: P
+    description: the small bump on the left
     shape: circle
     at: [20.7, 58.9, 7]
   - id: qrs
     label: QRS
+    description: the tall central spike
     shape: circle
     at: [31.4, 21.4, 7]
   - id: t-wave
     label: T
+    description: the broad bump on the right
     shape: circle
     at: [46.1, 51.8, 7]
 answer:

@@ -1,3 +1,4 @@
+import './notation.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import abcjs from 'abcjs';
 import { Md } from '../render/Inline.tsx';
@@ -17,27 +18,39 @@ interface Def {
 const normalise = (abc: string) => (/^X:/m.test(abc) ? abc : `X:1\n${abc}`);
 
 export function Score({ def, courseId, assetUrl }: WidgetProps<Def>) {
-  const st = useWidgetState<{ attempts: number }>(courseId, def.id);
+  const st = useWidgetState<{ attempts: number; notes?: string[] }>(courseId, def.id);
   const host = useRef<HTMLDivElement>(null);
-  const tuneRef = useRef<any>(null);
+  const [staffWidth, setStaffWidth] = useState(640);
   const stopRef = useRef<(() => void) | null>(null);
   const [tempo, setTempo] = useState(def.tempo ?? 90);
   const [playing, setPlaying] = useState(false);
-  const [sel, setSel] = useState<string[]>([]);
+  const [sel, setSel] = useState<string[]>(st.data?.notes ?? []);
   const [text, setText] = useState('');
   const [result, setResult] = useState<boolean | null>(st.complete ? true : null);
   const [attempts, setAttempts] = useState(st.data?.attempts ?? 0);
   const [showSol, setShowSol] = useState(false);
   const graded = !!def.answer;
 
+  // Reflow whole measures at narrow widths. Scaling the desktop score down to
+  // a phone made the staff lines and interactive note heads only a few pixels tall.
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (width > 0) setStaffWidth(Math.min(640, Math.max(220, Math.floor(width) - 30)));
+    });
+    observer.observe(host.current!);
+    return () => observer.disconnect();
+  }, []);
+
   /** Render, then index every note element by "bar:index" so answers can address them. */
   useEffect(() => {
     if (!host.current) return;
-    const tunes = abcjs.renderAbc(host.current, normalise(def.abc), {
-      responsive: 'resize', add_classes: true, staffwidth: 640,
+    abcjs.renderAbc(host.current, normalise(def.abc), {
+      responsive: 'resize', add_classes: true, staffwidth: staffWidth,
+      format: staffWidth < 315 ? { titlefont: 13 } : undefined,
+      wrap: staffWidth < 550 ? { minSpacing: 1.8, maxSpacing: 2.8, preferredMeasuresPerLine: 2 } : undefined,
       visualTranspose: def.transpose ?? 0, selectTypes: false,
     });
-    tuneRef.current = tunes[0];
     // Walk the rendered SVG: notes carry .abcjs-note, bar lines .abcjs-bar.
     const svg = host.current.querySelector('svg');
     if (!svg) return;
@@ -73,7 +86,7 @@ export function Score({ def, courseId, assetUrl }: WidgetProps<Def>) {
       }
     }
     return () => { if (host.current) host.current.innerHTML = ''; };
-  }, [def.abc, def.transpose]);
+  }, [def.abc, def.transpose, staffWidth]);
 
   /** Note events in seconds, from abcjs's own audio model, so what plays matches what is drawn. */
   const events = useMemo<NoteEvent[]>(() => {
@@ -95,14 +108,13 @@ export function Score({ def, courseId, assetUrl }: WidgetProps<Def>) {
     setPlaying(true);
     stopRef.current = await playSequence(events, { instrument: def.instrument, assetUrl });
     if (def.follow !== false) {
-      const els = Array.from(host.current?.querySelectorAll<SVGGElement>('g.abcjs-note[data-addr]') ?? []);
       const t0 = performance.now();
       const tick = () => {
         if (!stopRef.current) return;
         const now = (performance.now() - t0) / 1000;
         clearFollow();
         const i = events.findIndex((e) => now >= e.start && now < e.start + e.duration);
-        if (i >= 0 && els[i]) els[i].classList.add('score-playing');
+        if (i >= 0) host.current?.querySelectorAll('g.abcjs-note[data-addr]')[i]?.classList.add('score-playing');
         if (now < (events.at(-1)?.start ?? 0) + (events.at(-1)?.duration ?? 0)) requestAnimationFrame(tick);
         else stop();
       };
@@ -149,7 +161,7 @@ export function Score({ def, courseId, assetUrl }: WidgetProps<Def>) {
     });
     // The wrapper keeps the whole score's description; the notes become the interactive layer.
     svg.removeAttribute('aria-hidden');
-  }, [def.abc, def.transpose, graded, events]);
+  }, [def.abc, def.transpose, graded, events, staffWidth]);
 
   const check = (picked: string[]) => {
     const accept = def.answer!.accept.map(String);
@@ -157,7 +169,7 @@ export function Score({ def, courseId, assetUrl }: WidgetProps<Def>) {
       ? picked.length === accept.length && picked.every((p) => accept.includes(p))
       : accept.includes(picked[0]);
     setSel(picked); setResult(ok);
-    if (ok) st.save({ attempts }, true); else { setAttempts(attempts + 1); st.save({ attempts: attempts + 1 }); }
+    if (ok) st.save({ attempts, notes: picked }, true); else { setAttempts(attempts + 1); st.save({ attempts: attempts + 1 }); }
   };
   const checkText = () => {
     const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -175,7 +187,7 @@ export function Score({ def, courseId, assetUrl }: WidgetProps<Def>) {
       el.classList.toggle('score-picked', sel.includes(addr));
       el.classList.toggle('score-solution', showSol && accept.includes(addr));
     });
-  }, [sel, showSol, result]);
+  }, [sel, showSol, result, staffWidth]);
 
   const describe = () => {
     const names = events.map((e) => midiName(e.midi)).join(' ');
@@ -201,12 +213,12 @@ export function Score({ def, courseId, assetUrl }: WidgetProps<Def>) {
       {graded && def.answer!.kind === 'notes' && !st.complete && <button className="btn primary" onClick={() => check(sel)} disabled={!sel.length}>Check</button>}
       {graded && def.answer!.kind === 'text' && !st.complete && (
         <form className="row" onSubmit={(e) => { e.preventDefault(); checkText(); }}>
-          <input className="input" value={text} onChange={(e) => setText(e.target.value)} aria-label="Your answer" placeholder="e.g. G major" />
+          <input className="input" value={text} onChange={(e) => setText(e.target.value)} aria-label="Your answer" placeholder="Your answer" style={{ maxWidth: '100%' }} />
           <button className="btn primary" type="submit" disabled={!text.trim()}>Check</button>
         </form>
       )}
       {graded && <Feedback ok={result} why={def.explanation} hint={def.hint} attempts={attempts}
-        solution={{ after: def.solutionAfterAttempts, attempts, shown: showSol, show: () => setShowSol(true) }}>
+        solution={{ after: def.solutionAfterAttempts, attempts, shown: showSol, show: () => setShowSol(true), content: def.answer?.kind === 'text' ? <>Answer: {def.answer.accept[0]}</> : undefined }}>
         {result ? 'Correct.' : 'Not that one.'}
       </Feedback>}
     </Frame>

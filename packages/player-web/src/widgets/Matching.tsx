@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Md } from '../render/Inline.tsx';
 import { useWidgetState } from '../lib/progress.ts';
 import { Frame, Feedback } from './common.tsx';
-import { Item, itemText, type ItemDef, type MediaDef } from './Media.tsx';
+import { AudioClip, itemText, type ItemDef, type MediaDef } from './Media.tsx';
 import type { WidgetProps } from './index.tsx';
 
 interface Def { id: string; explanation?: string; prompt: string; audio?: MediaDef; pairs: { left: ItemDef; right: ItemDef }[]; hint?: string; solutionAfterAttempts?: number }
@@ -24,15 +24,30 @@ export function Matching({ def, courseId, assetUrl }: WidgetProps<Def>) {
   };
   const submit = () => { setChecked(true); if (!ok) setAttempt((a) => a + 1); st.save({ match, attempts: attempt + (ok ? 0 : 1) }, ok); };
   const letter = (r: number) => String.fromCharCode(65 + rightOrder.indexOf(r));
+  // The play control is separate from the answer, including after completion.
+  const choice = (item: ItemDef, index: number, left: boolean) => {
+    const audio = typeof item === 'string' ? undefined : item.audio;
+    const state = left ? `${sel === index ? 'sel' : ''} ${checked ? (match[index] === index ? 'right' : 'wrong') : ''}` : sel !== null ? 'target' : '';
+    return <div key={index} className="match-choice">
+      <button type="button" className={`match-item ${state}`} aria-pressed={left ? sel === index : undefined}
+        style={audio ? { flexWrap: 'wrap' } : undefined}
+        disabled={st.complete} onClick={() => left ? setSel(index) : pickRight(index)}>
+        {!left && <span className="tag">{letter(index)}</span>}
+        <span><Md src={itemText(item)} /></span>
+        {left && match[index] !== undefined && <span className="tag">{letter(match[index])}</span>}
+      </button>
+      {audio && <AudioClip media={audio} assetUrl={assetUrl} compact />}
+    </div>;
+  };
   return (
     <Frame kind="Match the pairs" complete={st.complete} audio={def.audio} assetUrl={assetUrl} attemptKey={attempt}>
       <div className="prompt"><Md src={def.prompt} block /></div>
       <div className="match">
         <div className="match-col">
-          {def.pairs.map((p, i) => <button type="button" key={i} className={`match-item ${sel === i ? 'sel' : ''} ${checked ? (match[i] === i ? 'right' : 'wrong') : ''}`} aria-pressed={sel === i} disabled={st.complete} onClick={() => setSel(i)}><Item item={p.left} assetUrl={assetUrl} />{match[i] !== undefined && <span className="tag">{letter(match[i])}</span>}</button>)}
+          {def.pairs.map((p, i) => choice(p.left, i, true))}
         </div>
         <div className="match-col">
-          {rightOrder.map((r) => <button type="button" key={r} className={`match-item ${sel !== null ? 'target' : ''}`} onClick={() => pickRight(r)} disabled={st.complete}><span className="tag">{letter(r)}</span><Item item={def.pairs[r].right} assetUrl={assetUrl} /></button>)}
+          {rightOrder.map((r) => choice(def.pairs[r].right, r, false))}
         </div>
       </div>
       {!st.complete && <button className="btn primary" onClick={submit} disabled={Object.keys(match).length < n}>Check</button>}

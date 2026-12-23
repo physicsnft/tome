@@ -41,22 +41,22 @@ explanation: 'A vector is defined by how far it moves, not where it starts. From
 
 ## Exploring coordinates
 
-Drag the sliders and watch how the arrow changes. Notice how negative coordinates flip its direction.
+Drag the tip or use the sliders. Change $(3,4)$ to $(-3,4)$ to reflect the arrow across the $y$-axis. Then try $(-3,-4)$ to reverse the original arrow.
 
 :::widget type="slider-explore" id="explore-coords"
 params:
   - {name: vx, min: -5, max: 5, step: 0.5, default: 3, label: $v_x$}
   - {name: vy, min: -5, max: 5, step: 0.5, default: 4, label: $v_y$}
 geometry:
-  view: {x: [-5, 5], y: [-5, 5]}
+  view: {x: [-6, 6], y: [-6, 6]}
   shapes:
     - {kind: vector, to: [vx, vy], label: $\vec v$, color: primary}
     - {kind: segment, from: [0, 0], to: [vx, 0], dashed: true, color: orange}
     - {kind: segment, from: [vx, 0], to: [vx, vy], dashed: true, color: orange}
-    - {kind: point, at: [vx, vy], label: "$(v_x, v_y)$", bind: [vx, vy]}
+    - {kind: point, at: [vx, vy], bind: [vx, vy]}
 outputs:
-  - {label: Angle from the $x$-axis, expr: "atan2(vy, vx) * 180 / pi", precision: 0, suffix: "°"}
-caption: Drag the sliders — or the tip of the arrow — and watch how the arrow changes. Negative coordinates flip its direction.
+  - {label: Angle from the positive $x$-axis, expr: "if(vx^2 + vy^2 == 0, 0 / 0, atan2(vy, vx) * 180 / pi)", precision: 0, suffix: "°"}
+caption: Positive angles turn anticlockwise and negative angles turn clockwise. At $(0,0)$ the angle is blank (—) because the zero vector has no direction.
 :::
 
 :::checkpoint

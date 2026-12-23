@@ -29,21 +29,21 @@ explanation: 'A confident line comes from a motion you have already made. Ghosti
 
 ## Exercise 1 — trace, then free
 
-Trace the grey lines first. Then turn tracing off and draw the same lines from memory, between the same points.
+Look at the far end of each guide as you draw towards it.
 
 :::widget type="sketch" id="lines-trace"
 prompt: |
   Trace the five horizontal lines **in one stroke each**, left to right. Then the five diagonals, top to bottom.
 
-  Turn the trace off and repeat beside them.
+  That makes ten strokes. For an extra challenge, hide the guides and try a parallel line beside each one.
 trace: assets/images/trace-lines.png
-traceOpacity: 0.25
+traceOpacity: 0.45
 widths: [3, 5]
 minStrokes: 10
 rubric:
   - Each line is a single stroke with no retouching
   - The line is straight in the middle, even if the ends wobble
-  - I drew the free lines at least as fast as the traced ones
+  - I kept a steady speed from start to finish
 explanation: 'Tracing takes the question of *where* off the table, so all your attention goes to *how* — one stroke, from the shoulder, at a steady speed. A line drawn quickly is straighter than a slow one, because a slow line follows every tremor in your hand. The wobble at the ends matters less than a straight middle.'
 :::
 
@@ -51,11 +51,11 @@ explanation: 'Tracing takes the question of *where* off the table, so all your a
 A fast line that wobbles looks better than a slow one that crawls. Speed first; accuracy comes with repetition.
 :::
 
-## Exercise 2 — connect the dots
+## Exercise 2 — aim for an endpoint
 
 :::widget type="sketch" id="lines-free"
 prompt: |
-  No trace this time. Fill the canvas with straight lines in every direction. Aim for **twenty** strokes. Try to make a few lines pass *exactly* through the end of an earlier one.
+  Draw five short lines around the canvas. Pick an endpoint on each. From three different directions, draw a line towards that point. Five starting lines plus fifteen attempts gives you **twenty** strokes.
 widths: [3]
 minStrokes: 20
 rubric:
@@ -83,5 +83,5 @@ caption: A suggested first week. Sunday is a rest day — your hand learns while
 :::
 
 :::checkpoint
-You have a line you can trust. Next: the ellipse, which is two curves that want to be a line.
+You have a line you can trust. Next, practise keeping that steady motion as you draw curves.
 :::

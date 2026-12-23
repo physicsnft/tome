@@ -1,3 +1,4 @@
+import './notation.css';
 import { useState } from 'react';
 import { Md } from '../render/Inline.tsx';
 import { useWidgetState } from '../lib/progress.ts';
@@ -17,10 +18,10 @@ const WHITE_W = 34, WHITE_H = 130, BLACK_W = 21, BLACK_H = 82;
 
 /** A piano as an answer surface: no theory engine, the author lists what counts (§7.3 keyboard). */
 export function Keyboard({ def, courseId, assetUrl }: WidgetProps<Def>) {
-  const st = useWidgetState<{ attempts: number }>(courseId, def.id);
+  const st = useWidgetState<{ attempts: number; notes?: number[] }>(courseId, def.id);
   const [lo, hi] = (def.range ?? ['C4', 'C6']).map(pitchToMidi);
   const sequence = def.answer.kind === 'sequence';
-  const [picked, setPicked] = useState<number[]>([]);
+  const [picked, setPicked] = useState<number[]>(st.data?.notes ?? []);
   const [result, setResult] = useState<boolean | null>(st.complete ? true : null);
   const [attempts, setAttempts] = useState(st.data?.attempts ?? 0);
   const [showSol, setShowSol] = useState(false);
@@ -46,12 +47,12 @@ export function Keyboard({ def, courseId, assetUrl }: WidgetProps<Def>) {
       const target = accepted.find((a) => a.length >= next.length);
       // Wrong note in a sequence: say so immediately rather than after eight taps.
       if (target && !accepted.some((a) => same(a.slice(0, next.length), next))) { fail(); setPicked([]); return; }
-      if (accepted.some((a) => same(a, next))) succeed();
+      if (accepted.some((a) => same(a, next))) succeed(next);
     } else {
       setPicked(picked.includes(m) ? picked.filter((x) => x !== m) : [...picked, m]);
     }
   };
-  const succeed = () => { setResult(true); st.save({ attempts }, true); };
+  const succeed = (notes = picked) => { setResult(true); st.save({ attempts, notes }, true); };
   const fail = () => { setResult(false); setAttempts(attempts + 1); st.save({ attempts: attempts + 1 }); };
   const check = () => (accepted.some((a) => same(a, [...picked, ...given].filter((v, i, arr) => arr.indexOf(v) === i))) || accepted.some((a) => same(a, picked)) ? succeed() : fail());
 
@@ -63,6 +64,7 @@ export function Keyboard({ def, courseId, assetUrl }: WidgetProps<Def>) {
   };
   const W = whites.length * WHITE_W;
   const solution = showSol ? accepted[0] : [];
+  const displayed = sequence ? picked : [...new Set([...given, ...picked])];
   const isOn = (m: number) => picked.includes(m) || given.includes(m);
 
   // One tab stop for the whole keyboard; arrow keys move between keys in pitch order (white and black
@@ -82,7 +84,7 @@ export function Keyboard({ def, courseId, assetUrl }: WidgetProps<Def>) {
       <rect x={xOf(m)} y={0} width={black ? BLACK_W : WHITE_W - 1} height={black ? BLACK_H : WHITE_H} rx={3}
         className={`${black ? 'black' : 'white'} ${isOn(m) ? 'on' : ''} ${solution.includes(m) ? 'sol' : ''} ${given.includes(m) ? 'given' : ''}`} />
       {!black && (def.labels === 'all' || ((def.labels ?? 'c-only') === 'c-only' && pc(m) === 0)) &&
-        <text x={xOf(m) + WHITE_W / 2 - 0.5} y={WHITE_H - 10} className="kbd-label">{midiToPitch(m)}</text>}
+        <text x={xOf(m) + WHITE_W / 2 - 0.5} y={WHITE_H - 10} className="kbd-label" style={{ fontSize: whites.length > 10 ? 20 : 14 }}>{midiToPitch(m)}</text>}
     </g>
   );
 
@@ -94,7 +96,7 @@ export function Keyboard({ def, courseId, assetUrl }: WidgetProps<Def>) {
         {blacks.map((m) => key(m, true))}
       </svg>
       <div className="row kbd-controls">
-        <span className="dim small">{picked.length ? picked.map(midiToPitch).join(' · ') : 'Nothing pressed yet'}</span>
+        <span className="dim small">{displayed.length ? displayed.map(midiToPitch).join(' · ') : 'Nothing pressed yet'}</span>
         {!!picked.length && !st.complete && <button className="btn ghost small" onClick={() => { setPicked([]); setResult(null); }}>Clear</button>}
         {!sequence && !st.complete && <button className="btn primary" onClick={check} disabled={!picked.length}>Check</button>}
       </div>

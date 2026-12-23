@@ -29,11 +29,15 @@ Arithmetic works as you'd expect, with a few Python-specific operators:
 print(7 + 2)    # 9
 print(7 - 2)    # 5
 print(7 * 2)    # 14
-print(7 / 2)    # 3.5   (division always gives a float)
-print(7 // 2)   # 3     (floor division: drops the remainder)
-print(7 % 2)    # 1     (modulo: the remainder)
-print(7 ** 2)   # 49    (power)
+print(7 / 2)    # 3.5
+print(7 // 2)   # 3
+print(7 % 2)    # 1
+print(7 ** 2)   # 49
 ```
+
+With integers, `/` gives a float. Floor division `//` rounds down, and modulo `%` gives the remainder. Use `**` for powers.
+
+Rounding down matters for negative numbers. The quotient `-7 / 2` is `-3.5`, so `-7 // 2` gives `-4`.
 
 :::widget type="numeric-input" id="q-modulo"
 prompt: What is `17 % 5`?
@@ -55,13 +59,30 @@ A variable can be reassigned, and it can be reassigned using its own old value:
 
 ```python
 count = 0
-count = count + 1   # count is now 1
-count += 1          # shorthand for the same thing; count is now 2
+count = count + 1  # 1
+count += 1         # 2
 ```
+
+`count += 1` is shorthand for adding one to the current count.
 
 :::warning title="Order matters"
 The right side of `=` is computed **first**, using the old value. Only then is the result stored.
 :::
+
+## Writing a function
+
+Suppose you need the area of several rectangles. Give the calculation a name with `def` and put its inputs in parentheses.
+
+```python
+def area(width, height):
+    return width * height
+
+tiles = area(3, 4)
+print(tiles)          # 12
+print(area(2, 5))     # 10
+```
+
+The colon starts the function body. Indent its lines by four spaces. Each call supplies fresh values for `width` and `height`. The `return` statement sends the answer back to the caller, which can store it or print it.
 
 ## Exercise: shopping total
 
@@ -70,10 +91,15 @@ language: python
 prompt: |
   Write a function `total_price(quantity, unit_price, tax_rate)` that returns the total cost including tax.
 
-  | call | result | why |
-  |---|---|---|
-  | `total_price(2, 10.0, 0.2)` | `24.0` | 2 × 10 = 20, plus 20 % tax |
-  | `total_price(3, 5.0, 0.0)` | `15.0` | no tax |
+  Replace `pass` (a placeholder that does nothing) with your calculation and a `return` statement. Keep the final `print` call so the program displays just `24.0`.
+
+  **With tax**
+
+  `total_price(2, 10.0, 0.2)` returns `24.0`. Two items at 10 each cost 20. Add 20% of 20, which is 4.
+
+  **Without tax**
+
+  `total_price(3, 5.0, 0.0)` returns `15.0`. Three items at 5 each cost 15.
 starterCode: |
   def total_price(quantity, unit_price, tax_rate):
       # your code here

@@ -5,7 +5,7 @@ estimatedMinutes: 20
 
 # Decisions and Loops
 
-So far every program ran every line exactly once, top to bottom. Real programs make **decisions** and **repeat** things.
+In the initials exercise, a loop handled each word in turn. Now we’ll use conditions to decide which steps to run and when to stop repeating them.
 
 ## `if`, `elif`, `else`
 
@@ -43,17 +43,23 @@ explanation: '`15 > 30` is false, and so is `15 > 15` — a number is not greate
 A `for` loop runs a block once for each item in a sequence:
 
 ```python
-for fruit in ["apple", "banana", "cherry"]:
+fruits = [
+    "apple", "banana",
+    "cherry"
+]
+for fruit in fruits:
     print(fruit)
 ```
 
 To loop over numbers, use `range`:
 
 ```python
-for i in range(5):      # 0, 1, 2, 3, 4
+# 0, 1, 2, 3, 4
+for i in range(5):
     print(i)
 
-for i in range(1, 6):   # 1, 2, 3, 4, 5
+# 1, 2, 3, 4, 5
+for i in range(1, 6):
     print(i)
 ```
 
@@ -65,7 +71,7 @@ for i in range(1, 6):   # 1, 2, 3, 4, 5
 prompt: What is the sum of all numbers produced by `range(1, 5)`?
 answer: 10
 hint: '`range(1, 5)` is 1, 2, 3, 4.'
-explanation: '`range(1, 5)` starts at 1 and stops *before* 5, giving 1, 2, 3, 4. Their sum is 10. The end is excluded for the same reason as in a slice: `range(a, b)` produces exactly b − a numbers.'
+explanation: '`range(1, 5)` starts at 1 and stops *before* 5, giving 1, 2, 3, 4. Their sum is 10. When a ≤ b, `range(a, b)` produces b − a numbers. When a > b, this range is empty.'
 :::
 
 ## `while` loops
@@ -102,7 +108,7 @@ prompt: |
   - `"FizzBuzz"` if divisible by both,
   - otherwise the number itself, as a string.
 
-  The starter code already prints `fizzbuzz(i)` for 1 to 15, so you can check your work with **Run**.
+  Keep the starter loop that prints `fizzbuzz(i)` for 1 to 15. Use **Run** to check the output before submitting.
 starterCode: |
   def fizzbuzz(n):
       # your code here
@@ -160,7 +166,7 @@ solution: |
 explanation: 'Order is the whole trick. A number divisible by both 3 and 5 is divisible by 15. If the `% 3` test came first, 15 would return `"Fizz"` and never reach the FizzBuzz case. So test the most specific condition first. Each branch also *returns* a string, including `str(n)`, so the function always gives the same type back.'
 :::
 
-## Bonus: counting with a loop
+## Practice: counting with a loop
 
 :::widget type="code-exercise" id="ex-count-vowels"
 language: python
@@ -184,6 +190,10 @@ tests:
     code: assert_equal(count_vowels("AEIOU"), 5)
   - name: No vowels
     code: assert_equal(count_vowels("rhythm"), 0)
+  - name: Repeated vowels in mixed case
+    code: assert_equal(count_vowels("AaA!"), 3)
+  - name: Empty string
+    code: assert_equal(count_vowels(""), 0)
   - name: Pangram
     hidden: true
     code: assert_equal(count_vowels("The quick brown fox jumps over the lazy dog"), 11)
@@ -206,12 +216,12 @@ explanation: '`for ch in text` visits each character once, and `ch.lower() in "a
 ## Review
 
 :::widget type="ordering" id="q-order-exec"
-prompt: Put the steps of a `while` loop in the order Python performs them.
+prompt: A `while` loop runs its body exactly once. Put the steps in order.
 items:
-  - Evaluate the condition
-  - If it is true, run the indented block
-  - Go back to the top
-  - If it is false, continue after the loop
+  - Evaluate the condition for the first time (true)
+  - Run the indented block
+  - Evaluate the condition again (false)
+  - Continue after the loop
 hint: 'The condition is checked before the block runs — every time, including the first.'
 explanation: 'A `while` loop checks first and acts second. It evaluates the condition. If true, it runs the block, then goes back and checks again. Only when the condition comes out false does it continue after the loop. That means a loop whose condition is false at the start runs zero times.'
 :::

@@ -19,11 +19,25 @@ If every length grows by a factor $k$, the new area is $k^2$ times the original.
 :::widget type="slider-explore" id="area-lab"
 params:
   - { name: k, label: Scale factor, min: 0.5, max: 5, step: 0.5, default: 2 }
+geometry:
+  view: { x: [-24, 50], y: [-4, 64], axes: false, grid: false }
+  shapes:
+    - { kind: polygon, points: [[-17, 0], [-8, 0], [-8, 12], [-17, 12]], color: secondary, fill: 0.18 }
+    - { kind: circle, center: [-12.5, 8], radius: 2, color: orange, fill: 1 }
+    - { kind: polygon, points: [[0, 0], ["9*k", 0], ["9*k", "12*k"], [0, "12*k"]], color: primary, fill: 0.18 }
+    - { kind: circle, center: ["4.5*k", "8*k"], radius: "2*k", color: orange, fill: 1 }
 outputs:
+  - { label: Height, expr: "12*k", precision: 1, suffix: " cm" }
   - { label: Width, expr: "9*k", precision: 1, suffix: " cm" }
   - { label: Area factor, expr: "k*k", precision: 2 }
   - { label: Ink per print, expr: "2*k*k", precision: 1, suffix: " g" }
-caption: Set the factor to 0.5. How many small prints can you make with the ink for one original?
+caption: The original is on the left. Match it, then halve the scale. Watch what happens to the sun and the sheet.
+:::
+
+At half scale, how many prints can you make with the ink for one original?
+
+:::details summary="Check your estimate"
+Two half-width prints fit across and two fit down. Each uses 0.5 g, so **four prints** use the original 2 g.
 :::
 
 :::widget type="fill-blank" id="triple"

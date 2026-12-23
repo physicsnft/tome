@@ -47,7 +47,7 @@ export default defineConfig({
   // remark-math only needs the syntax half of micromark-extension-math; the html half statically imports KaTeX
   // (260 kB) and would drag it into the initial bundle. Point the package at the syntax entry.
   resolve: { alias: { 'micromark-extension-math': join(dirname(require.resolve('micromark-extension-math')), 'lib/syntax.js') } },
-  server: { fs: { allow: ['..'] } },
+  server: { fs: { allow: ['..', '../../node_modules/@fontsource', '../../node_modules/@fontsource-variable', '../../node_modules/katex/dist/fonts'] } },
   worker: { format: 'es' },
   build: {
     chunkSizeWarningLimit: 600,

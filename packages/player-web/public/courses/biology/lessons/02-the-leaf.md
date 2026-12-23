@@ -14,7 +14,7 @@ $$
 \ce{6CO2 + 6H2O ->[light] C6H12O6 + 6O2}
 $$
 
-Carbon dioxide comes in through the underside, water arrives through the veins, and light drives the whole thing.
+In this leaf, carbon dioxide enters through pores called **stomata** in the lower epidermis. Water arrives through the veins. Chloroplasts absorb the light that powers photosynthesis.
 
 :::widget type="hotspot" id="leaf-palisade"
 image: assets/images/leaf-cross-section.png
@@ -27,31 +27,31 @@ regions:
     label: Upper epidermis
     description: A transparent skin. It lets light through and holds water in.
     shape: rect
-    at: [7, 11, 86, 12]
+    at: [7.5, 11.5, 85, 11.5]
   - id: palisade
     label: Palisade layer
-    description: Column-shaped cells packed with chloroplasts, standing on end so light passes through several of them.
+    description: Tall cells packed with chloroplasts just beneath the transparent upper epidermis.
     shape: rect
-    at: [7, 23, 86, 25]
+    at: [7.5, 23, 85, 25]
   - id: spongy
     label: Spongy layer
     description: Loosely packed cells with air spaces between them, so gases can move to every cell.
     shape: rect
-    at: [7, 48, 86, 29]
+    at: [7.5, 48, 85, 29]
   - id: vein
     label: Vascular bundle
     description: Xylem brings water up; phloem carries sugar away.
     shape: circle
-    at: [78, 63, 9]
+    at: [78, 62.5, 10]
   - id: stoma
     label: Stoma and guard cells
     description: A pore that opens to let carbon dioxide in — and closes when the plant is losing too much water.
     shape: rect
-    at: [40, 76, 16, 13]
+    at: [41, 76.5, 15.5, 11.5]
 answer:
   kind: click
   accept: [palisade]
-explanation: The palisade layer. Standing the cells on end means light passes through several chloroplast-packed cells before it escapes.
+explanation: The palisade layer lies just below the transparent upper epidermis. Its tightly packed cells contain many chloroplasts where the light is strongest.
 hint: 'The cells you want stand upright like columns, just under the top surface.'
 :::
 
@@ -64,15 +64,15 @@ regions:
   - id: stoma
     label: Stoma
     shape: rect
-    at: [40, 76, 16, 13]
+    at: [45.5, 78, 6.5, 9]
   - id: vein
     label: Vascular bundle
     shape: circle
-    at: [78, 63, 9]
+    at: [78, 62.5, 10]
   - id: palisade
     label: Palisade layer
     shape: rect
-    at: [7, 23, 86, 25]
+    at: [7.5, 23, 85, 25]
 answer:
   kind: click
   accept: [stoma]

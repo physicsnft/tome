@@ -32,7 +32,7 @@ abc: |
 play: false
 answer:
   kind: text
-  accept: ["F", "F#", "F sharp", "f#"]
+  accept: ["F", "F#", "F♯", "F sharp", "F-sharp", "F#5", "F♯5"]
 hint: The key signature puts one sharp on the top line.
 explanation: F♯. Without it, the step from E to F would be a semitone in the wrong place, and the scale would stop sounding major.
 :::
@@ -59,25 +59,25 @@ abc: |
   M:4/4
   L:1/4
   K:D
-  FF GA|AG FE|DD EF|F3 E|
-  FF GA|AG FE|DD EF|E3 D|
+  FF GA|AG FE|DD EF|F3/2 E/2 E2|
+  FF GA|AG FE|DD EF|E3/2 D/2 D2|
 tempo: 92
 tempoRange: [40, 132]
 :::
 
 :::widget type="score" id="tunes-ode-question"
-prompt: The first and second halves are almost identical. Click the note where they **first differ**.
+prompt: The first and second halves are almost identical. In the **second half** (bars 5–8), click the first note that differs from its partner in bars 1–4.
 abc: |
   M:4/4
   L:1/4
   K:D
-  FF GA|AG FE|DD EF|F3 E|
-  FF GA|AG FE|DD EF|E3 D|
+  FF GA|AG FE|DD EF|F3/2 E/2 E2|
+  FF GA|AG FE|DD EF|E3/2 D/2 D2|
 answer:
   kind: note
   accept: ["8:1"]
 hint: Compare bar 4 with bar 8.
-explanation: 'Bars 1–3 and 5–7 are identical. Bar 4 holds F♯ and steps down to E, which sounds unfinished — a question. Bar 8 is one step lower, E down to D, and D is the home note of the key, so the tune comes to rest. Same shape, different landing: that is how a tune ends a phrase.'
+explanation: 'Bars 1–3 and 5–7 are identical. Bar 4 goes F♯–E–E, which sounds unfinished. Bar 8 starts one scale step lower and goes E–D–D. D is the home note of the key, so the tune comes to rest. Same shape, different landing: that is how a tune ends a phrase.'
 :::
 
 :::widget type="keyboard" id="tunes-ode-start"
@@ -87,7 +87,7 @@ answer:
   kind: sequence
   accept: [["F#4", "F#4", "G4", "A4"]]
 hint: The tune is in D major, so every F is sharp.
-explanation: 'The tune is in D major, whose key signature sharpens every F — so F♯, F♯, G, A. It moves by step, one key at a time except for the repeated note. That is why Ode to Joy is so often the first tune people learn.'
+explanation: 'The tune is in D major, whose key signature sharpens every F — so F♯, F♯, G, A. After the repeated F♯, move one semitone to G and a whole tone to A. That is why Ode to Joy is so often the first tune people learn.'
 :::
 
 ## The same tune, moved
@@ -100,14 +100,14 @@ abc: |
   M:4/4
   L:1/4
   K:D
-  FF GA|AG FE|DD EF|F3 E|
+  FF GA|AG FE|DD EF|F3/2 E/2 E2|
 transpose: -2
 tempo: 92
 :::
 
 ## One more, in three
 
-A traditional English tune, in 3/4 — three beats to the bar instead of four. Count *one*-two-three while it plays.
+This short version of *Greensleeves* starts with a **pickup**. Count the first A as beat three. On the next note, begin counting **one**-two-three. The last bar has two beats to balance the pickup.
 
 :::widget type="score" id="tunes-three"
 abc: |
@@ -115,21 +115,21 @@ abc: |
   M:3/4
   L:1/8
   K:Am
-  A2|c3 d e2|f3 e d2|c3 A A2|^G3 A B2|c3 A A4|
+  A2|c3 d e2|f3 e d2|B3 G A2|B3 c B2|A4|
 tempo: 108
 :::
 
 :::widget type="multiple-choice" id="tunes-three-q"
 prompt: How can you tell this tune is in 3/4 rather than 4/4?
 options:
-  - text: The time signature says 3/4, and each bar holds three quarter-note beats
+  - text: The time signature says 3/4, and each full bar holds three quarter-note beats
     correct: true
   - text: It is slower
     explanation: 'Speed changes how fast the beats go by, not how many there are in a bar. A 4/4 tune can be slow and a 3/4 waltz can be fast.'
   - text: It is in a minor key
     explanation: 'It *is* minor, but the key decides which notes are used, not how many beats fill a bar.'
 hint: 'Count the beats in one bar. Speed and key do not change that number.'
-explanation: 'The time signature gives the beats per bar, and you can check it by counting — each bar of Greensleeves holds three quarter-note beats (six eighths). You also hear it as a lilt, with a strong beat followed by two weak ones, ONE-two-three. A tune in 4/4 would have four beats per bar.'
+explanation: 'The time signature gives the beats per bar, and you can check it by counting — each full bar of Greensleeves holds three quarter-note beats (six eighths). You also hear it as a lilt, with a strong beat followed by two weak ones, ONE-two-three. A tune in 4/4 would have four beats per bar.'
 :::
 
 :::checkpoint

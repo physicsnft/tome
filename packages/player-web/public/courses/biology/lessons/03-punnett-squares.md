@@ -6,23 +6,25 @@ summary: Predicting offspring, one grid at a time.
 
 # Punnett Squares
 
-Each parent gives one copy of a gene. A **Punnett square** is just a grid of every combination those copies can make — nothing more clever than that.
+For the traits below, each parent passes on one copy of a gene. Different versions of a gene are called **alleles**. A **Punnett square** shows the possible pairs of alleles, or **genotypes**. Each square is equally likely for each offspring.
 
 In pea plants, purple flowers (**P**) are dominant over white (**p**). A plant needs two copies of **p** to be white.
 
 ## One parent's alleles across the top, the other's down the side
 
-:::widget type="table-input" id="punnett-heterozygous"
+:::widget type="table-input" id="punnett-heterozygous-choices"
 prompt: |
-  Both parents are **Pp**. Fill in the four offspring combinations. Write the dominant allele first, like `Pp`.
+  Both parents are **Pp**. Choose the genotype in each square. Count the uppercase **P** alleles to tell the choices apart.
 caption: Pp × Pp
+mode: choose
+options: ["PP (2 P)", "Pp (1 P)", "pp (0 P)"]
 columns: ["P", "p"]
 rows: ["P", "p"]
 cells:
-  - - { answer: "PP" }
-    - { answer: "Pp" }
-  - - { answer: "Pp", alternatives: ["pP"] }
-    - { answer: "pp" }
+  - - { answer: "PP (2 P)" }
+    - { answer: "Pp (1 P)" }
+  - - { answer: "Pp (1 P)" }
+    - { answer: "pp (0 P)" }
 hint: Each cell combines the letter above it with the letter to its left.
 explanation: "Three of the four are purple (PP, Pp, Pp) and one is white (pp) — the classic 3 : 1 ratio."
 :::
@@ -36,18 +38,20 @@ hint: 'A flower is white only if it has no P at all.'
 
 ## A cross with a known parent
 
-:::widget type="table-input" id="punnett-test-cross"
+:::widget type="table-input" id="punnett-test-cross-choices"
 prompt: |
   A purple plant of unknown type is crossed with a white one (**pp**). Suppose the purple parent is **Pp**. Fill in the grid.
 caption: Pp × pp
+mode: choose
+options: ["PP (2 P)", "Pp (1 P)", "pp (0 P)"]
 columns: ["P", "p"]
 rows: ["p", "p"]
 cells:
-  - - { answer: "Pp" }
-    - { answer: "pp" }
-  - - { answer: "Pp" }
-    - { answer: "pp" }
-explanation: "Half purple, half white. That 1 : 1 result is how breeders discover a purple plant is carrying a hidden p — it is called a test cross."
+  - - { answer: "Pp (1 P)" }
+    - { answer: "pp (0 P)" }
+  - - { answer: "Pp (1 P)" }
+    - { answer: "pp (0 P)" }
+explanation: "Each offspring has a 50% chance of being white. A single white flower tells us the purple parent passed on p. This way of revealing a hidden allele is called a test cross."
 hint: 'The white parent can only give p, so every cell gets a p from the left. What differs is the letter from above.'
 :::
 
@@ -70,24 +74,25 @@ explanation: 'This is why the test cross works. A PP parent can only pass on P, 
 Not every trait is two alleles. Human ABO blood group has three — **A** and **B** are co-dominant, **O** is recessive.
 
 :::widget type="table-input" id="blood-groups"
-prompt: One parent is **AO**, the other **BO**. Fill in each child's *genotype*, then choose the blood group it produces.
+prompt: One parent is **AO**, the other **BO**. Combine the row and column letters to write each possible *genotype*.
 caption: AO × BO
 columns: ["A", "O"]
 rows: ["B", "O"]
 cells:
-  - - { answer: "AB" }
+  - - { answer: "AB", alternatives: ["BA"] }
     - { answer: "BO", alternatives: ["OB"] }
   - - { answer: "AO", alternatives: ["OA"] }
     - { answer: "OO" }
 hint: Combine the letters as before; order does not matter here.
-explanation: Four children, four different blood groups — AB, B, A and O. Two parents can produce children whose blood groups match neither of them.
+explanation: Each child has a one-in-four chance of each blood group. Siblings can share a blood group, even when the grid has four different outcomes.
 :::
 
 :::widget type="table-input" id="blood-phenotypes"
 prompt: Now the blood group each of those genotypes gives. Choose from the options.
 mode: choose
 options: ["A", "B", "AB", "O"]
-columns: ["Genotype AB", "Genotype BO", "Genotype AO", "Genotype OO"]
+caption: Blood group for each genotype
+columns: ["AB", "BO", "AO", "OO"]
 cells:
   - - { answer: "AB" }
     - { answer: "B" }

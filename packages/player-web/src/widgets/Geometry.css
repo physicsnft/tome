@@ -1,0 +1,10 @@
+/* Keep the projection distinct from the orange angle arc, including in the key. */
+:root[data-theme="dark"] :is(.scene, .scene-key) {
+  --c-red: #ff798f;
+  --c-orange: #ffca65;
+}
+:root[data-theme="dark"] .scene .grid line { stroke: #414b61; }
+:root[data-theme="dark"] .scene .axes line { stroke: #a4afc7; }
+
+.scene-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1rem; margin-bottom: 0.8rem; }
+.scene-key > span { display: inline-flex; align-items: center; gap: 0.3rem; }

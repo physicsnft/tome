@@ -6,10 +6,10 @@
     "subtitle": "Inside the cell, and how traits are passed on",
     "priceCents": 1400,
     "currency": "EUR",
-    "bundleUrl": "/bundles/courses.tome.cells-and-heredity-0.1.2.course",
+    "bundleUrl": "/bundles/courses.tome.cells-and-heredity-0.1.4.course",
     "cover": "/courses/biology/assets/images/cover.png?v=49250fc5",
-    "sizeBytes": 32192,
-    "version": "0.1.2",
+    "sizeBytes": 32378,
+    "version": "0.1.4",
     "authors": [
       "Tome"
     ],
@@ -20,7 +20,7 @@
     "description": "A short first biology course. Label the parts of a cell, read a leaf in cross-section, and work Punnett squares to predict what the offspring will look like. All diagrams are drawn for this course.",
     "level": "beginner",
     "minutes": 50,
-    "changelog": "Author shown as Tome."
+    "changelog": "Shortened the blood group column headings to fit all four genotypes on phones."
   },
   {
     "courseId": "courses.tome.chess-tactics",
@@ -29,11 +29,11 @@
     "subtitle": "The two patterns that win most amateur games",
     "priceCents": 900,
     "currency": "EUR",
-    "bundleUrl": "/bundles/courses.tome.chess-tactics-0.1.3.course",
+    "bundleUrl": "/bundles/courses.tome.chess-tactics-0.1.4.course",
     "cover": "/courses/chess/assets/images/cover.png?v=3566d3d6",
-    "sizeBytes": 49270,
-    "version": "0.1.3",
-    "changelog": "Author shown as Tome.",
+    "sizeBytes": 49556,
+    "version": "0.1.4",
+    "changelog": "Clarified pins and added practice spotting a countercheck.",
     "authors": [
       "Tome"
     ],
@@ -52,10 +52,10 @@
     "subtitle": "Structures you can read, reactions you can watch",
     "priceCents": 1600,
     "currency": "EUR",
-    "bundleUrl": "/bundles/courses.tome.molecules-and-rates-0.1.2.course",
+    "bundleUrl": "/bundles/courses.tome.molecules-and-rates-0.1.3.course",
     "cover": "/courses/chemistry/assets/images/cover.png?v=654c63a1",
-    "sizeBytes": 25181,
-    "version": "0.1.2",
+    "sizeBytes": 25417,
+    "version": "0.1.3",
     "authors": [
       "Tome"
     ],
@@ -66,7 +66,7 @@
     "description": "A short chemistry course in two halves. First, reading structural formulas: functional groups, isomers, and what a drawing of a molecule actually tells you. Then rates: run a model of a reaction, change the conditions, and see what happens to the concentrations. Structures are drawn from SMILES and models are declarative — nothing in this course is a video.",
     "level": "beginner",
     "minutes": 55,
-    "changelog": "Author shown as Tome."
+    "changelog": "Fixed molecule identification tasks and temperature practice."
   },
   {
     "courseId": "courses.tome.python-first-steps",
@@ -75,10 +75,10 @@
     "subtitle": "From print() to your first loops",
     "priceCents": 1900,
     "currency": "EUR",
-    "bundleUrl": "/bundles/courses.tome.python-first-steps-0.2.2.course",
+    "bundleUrl": "/bundles/courses.tome.python-first-steps-0.2.4.course",
     "cover": "/courses/python/assets/images/cover.webp?v=9c318f25",
-    "sizeBytes": 28981,
-    "version": "0.2.2",
+    "sizeBytes": 29576,
+    "version": "0.2.4",
     "authors": [
       "Tome"
     ],
@@ -90,7 +90,7 @@
     "description": "Learn the fundamentals of Python by writing real programs in the built-in editor. Covers printing, variables and numbers, strings, conditionals and loops. Each lesson ends with coding exercises that are checked automatically.",
     "level": "beginner",
     "minutes": 60,
-    "changelog": "Author shown as Tome."
+    "changelog": "Reformatted code samples and separated explanations from long lines of Python."
   },
   {
     "courseId": "courses.tome.reading-music",
@@ -99,10 +99,10 @@
     "subtitle": "The staff, the keyboard, and your first melodies",
     "priceCents": 1800,
     "currency": "EUR",
-    "bundleUrl": "/bundles/courses.tome.reading-music-0.1.2.course",
+    "bundleUrl": "/bundles/courses.tome.reading-music-0.1.3.course",
     "cover": "/courses/music/assets/images/cover.png?v=49d36153",
-    "sizeBytes": 25298,
-    "version": "0.1.2",
+    "sizeBytes": 25688,
+    "version": "0.1.3",
     "authors": [
       "Tome"
     ],
@@ -113,7 +113,7 @@
     "description": "Learn to read notation and find the notes under your fingers. Every example plays; every exercise is answered on a keyboard or on the score itself. All music is in the public domain (traditional tunes, Beethoven, Bach). No instrument needed — a device with sound is enough.",
     "level": "beginner",
     "minutes": 55,
-    "changelog": "Author shown as Tome."
+    "changelog": "Corrected rhythm and interval explanations and added practice."
   },
   {
     "courseId": "courses.tome.vectors-visually",
@@ -122,10 +122,10 @@
     "subtitle": "Arrows, lengths and the dot product — with sliders",
     "priceCents": 1200,
     "currency": "EUR",
-    "bundleUrl": "/bundles/courses.tome.vectors-visually-0.2.2.course",
+    "bundleUrl": "/bundles/courses.tome.vectors-visually-0.2.5.course",
     "cover": "/courses/vectors/assets/images/cover.webp?v=404a6332",
-    "sizeBytes": 27738,
-    "version": "0.2.2",
+    "sizeBytes": 28108,
+    "version": "0.2.5",
     "authors": [
       "Tome"
     ],
@@ -138,7 +138,7 @@
     "description": "A short, hands-on introduction to vectors in the plane. You will learn what a vector is, how to measure its length, how to add and scale vectors, and what the dot product tells you about the angle between them. Every idea comes with an interactive exploration and quick checks.",
     "level": "beginner",
     "minutes": 50,
-    "changelog": "Author shown as Tome."
+    "changelog": "Distinguished the triangle sides by colour and expanded the diagram to show the full unit circle."
   },
   {
     "courseId": "courses.tome.print-room",
@@ -147,9 +147,9 @@
     "subtitle": "Ratios, scale and a poster commission",
     "priceCents": 0,
     "currency": "EUR",
-    "bundleUrl": "/bundles/courses.tome.print-room-1.0.0.course",
+    "bundleUrl": "/bundles/courses.tome.print-room-1.0.2.course",
     "cover": "/courses/print-room/assets/images/cover.svg?v=7c7f4989",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "authors": [
       "Tome"
     ],
@@ -160,6 +160,7 @@
     "description": "Take a small sketch to a festival poster. Mix a two-colour ink, resize the artwork without distortion, estimate coverage and prepare a production ticket for a print run. All you need is multiplication and division.",
     "level": "beginner",
     "minutes": 35,
-    "sizeBytes": 10131
+    "sizeBytes": 10471,
+    "changelog": "Enlarged the recipe and print dimensions for small screens."
   }
 ]

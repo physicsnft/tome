@@ -1,7 +1,7 @@
 {
   "formatVersion": "1.0.0-rc.1",
   "id": "courses.tome.spanish-cafe",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "title": "Español: En el café",
   "subtitle": "Listen, speak and order your first coffee",
   "description": "A short listening-first introduction to Spanish. You will hear greetings and café conversations, write down what you hear, and record yourself ordering. Audio in this preview is synthesised; a published course would use native speakers.",
@@ -34,7 +34,7 @@
     "audio",
     "microphone"
   ],
-  "changelog": "Author shown as Tome.",
+  "changelog": "Added full-price listening practice and clarified audio instructions.",
   "structure": [
     {
       "id": "saludos",
@@ -94,8 +94,8 @@
     "assets/audio/uno.mp3": "sha256:d23d3f18bbe64363749dea64b41d7322b54deddd34a7568affa9bc8b5e2204fc",
     "assets/audio/zumo.mp3": "sha256:56466186c18d283767a371df7aa1aa2097d56ab40d7be1061d3d4371375b40f2",
     "assets/images/cover.png": "sha256:05e5107a4ba5afe416dbdceed693571235cdc38a0f952c15b55b4ab71c30f378",
-    "lessons/01-saludos.md": "sha256:58cf4763aed8e505999b775a200b3ee23e45caa400619f0135481e6a640b4ac0",
-    "lessons/02-pedir.md": "sha256:0e0d5ebfffcff916180abbe140dba0fa1601ad2efe6c0ff03898b8b8196f6d55",
-    "lessons/03-la-cuenta.md": "sha256:8420a153e4121af9c5736d0ca1af5a0b4cfbb044bc4d8bc4d6976223d4129456"
+    "lessons/01-saludos.md": "sha256:760c0073c4c2f9446ef8024e01442d79c545afa7c417e55fd19a8bc3e3acdfae",
+    "lessons/02-pedir.md": "sha256:ef750802b94c68e3d428d205c45ff8702244660493672529b3c4b306c71ad8f3",
+    "lessons/03-la-cuenta.md": "sha256:a18cb524c1d866b7a09195036314941dc813f8d1e6045f8d903b959dafcf680e"
   }
 }

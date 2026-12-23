@@ -22,8 +22,8 @@ state:
   A: 100
   B: 0
 step:
-  A: A - k * A * dt
-  B: B + k * A * dt
+  A: A * exp(-k * dt)
+  B: B + A * (1 - exp(-k * dt))
 dt: 0.05
 params:
   - name: k
@@ -60,13 +60,13 @@ explanation: 'The rate is *k* × [A]. Half as much A left means half the rate, s
 :::
 
 :::widget type="simulation" id="half-life"
-description: "One falling curve. The concentration of A drops from 100, halving roughly every three seconds, and is close to zero by 20 seconds."
+description: "One falling curve. The concentration of A drops from 100 to just below 50. The time taken depends on the rate constant."
 prompt: |
-  Set *k* to **0.25** and run it. Watch **[A]** and note the time when it first drops below **50**. That time is the reaction's *half-life*.
+  Set *k* to **0.25** and run it. The model stops when **[A]** first drops below **50**. That time is the reaction's *half-life*. Enter it in seconds. Try another value of *k* and run again to see how the half-life changes.
 state:
   A: 100
 step:
-  A: A - k * A * dt
+  A: A * exp(-k * dt)
 dt: 0.05
 params:
   - name: k
@@ -75,7 +75,8 @@ params:
     max: 0.5
     step: 0.05
     value: 0.25
-stopWhen: "t > 20"
+    unit: " /s"
+stopWhen: "A < 50"
 readouts:
   - { label: "[A]", expr: A, precision: 1 }
   - { label: "Time", expr: t, precision: 1, unit: " s" }
@@ -87,7 +88,7 @@ answer:
   kind: numeric
   answer: 2.8
   tolerance: 0.6
-hint: Run it and watch the readout — you are looking for the moment [A] passes 50.
+hint: Check that k is 0.25, then read Time when the run stops.
 explanation: 'About 2.8 s. For a first-order reaction the half-life is ln 2 / *k* = 0.693 / 0.25 ≈ 2.8 s. It contains no starting amount, so it takes 2.8 s to go from 100 to 50, and again from 50 to 25. Halve *k* and the half-life doubles.'
 :::
 
@@ -96,13 +97,13 @@ explanation: 'About 2.8 s. For a first-order reaction the half-life is ln 2 / *k
 Raising the temperature does not change what reacts — it changes how many collisions are hard enough to matter. That relationship is the Arrhenius equation, and it is steep: a rise of ten degrees often doubles the rate.
 
 :::widget type="simulation" id="arrhenius"
-description: "One falling curve whose steepness depends on the temperature slider. At 280 K it takes most of the 24 seconds to approach zero; at 340 K it is at zero within about a second."
+description: "One falling curve whose steepness depends on the temperature slider. At 280 K the curve falls gradually throughout the run. At 340 K it falls steeply in the first few seconds."
 prompt: |
-  The same reaction, with *k* now set by temperature. Move the slider and run it again.
+  Set the temperature to **280 K** and press Run. Record **[A]** and **k** at the end. Press Reset and repeat at **340 K**.
 state:
   A: 100
 step:
-  A: A - (4340000 * exp(-40 / (0.008314 * T)) ) * A * dt
+  A: A * exp(-4340000 * exp(-40 / (0.008314 * T)) * dt)
 dt: 0.05
 params:
   - name: T
@@ -115,24 +116,24 @@ params:
 stopWhen: "t > 24"
 readouts:
   - { label: "[A]", expr: A, precision: 1 }
-  - { label: "k at this T", expr: "4340000 * exp(-40 / (0.008314 * T))", precision: 3 }
+  - { label: "k at this T", expr: "4340000 * exp(-40 / (0.008314 * T))", precision: 3, unit: " /s" }
 trace:
   x: t
   y: [0, 100]
   series: [{ expr: A, label: "[A]" }]
 :::
 
-:::widget type="multiple-choice" id="arrhenius-q"
-prompt: Run the model at 280 K and again at 340 K. What happens?
+:::widget type="multiple-choice" id="arrhenius-compare"
+prompt: Which statement describes the two runs after 24 seconds?
 options:
-  - text: The reaction ends at a different final concentration
-    explanation: 'It still goes to completion — both runs end at zero. Only the time it takes to get there changes.'
-  - text: The reaction reaches the same end point, but much sooner
+  - text: More A remains at 340 K
+    explanation: 'A larger rate constant means A disappears faster. Compare the final [A] readouts again.'
+  - text: Less A remains at 340 K
     correct: true
-  - text: Nothing changes
-    explanation: 'Watch the **k at this T** readout as you move the slider. It changes a lot, and so does the curve.'
-hint: 'Run both and compare where the curve ends, not just how fast it falls.'
-explanation: 'Temperature changes the rate constant *k*, not where the reaction ends. At 340 K, many more collisions have enough energy to react, so *k* is about twenty times larger and A is used up in about a second instead of most of the run. Either way, A falls all the way to zero.'
+  - text: Both runs show exactly the same amount of A
+    explanation: 'Both curves approach zero, but the cooler reaction still has some A left after 24 seconds.'
+hint: Compare the readouts, since a small difference can be hard to see on the graph.
+explanation: 'At 280 K, [A] still reads about 2.8. At 340 K, the rate constant is about 21 times larger and [A] rounds to 0.0. Both curves approach zero over time, but the warmer reaction gets there much sooner.'
 :::
 
 ## Equilibrium
@@ -142,7 +143,7 @@ Now let the reaction run both ways: A becomes B at rate *k*₁, and B becomes A 
 :::widget type="simulation" id="equilibrium"
 description: "Sixty dots change colour from blue to orange as A becomes B, settling at about twenty blue and forty orange. The two curves cross and then run flat once the mixture stops changing."
 prompt: |
-  A ⇌ B. The dots below are 60 molecules: blue for A, orange for B. Watch the mixture settle, then move the sliders and see the balance shift.
+  A ⇌ B. The dots below are 60 molecules: blue for A, orange for B. Watch the mixture settle, then raise the forward rate constant. If the run has stopped, press Run again. Which colour becomes more common?
 state:
   A: 60
   B: 0
@@ -152,13 +153,13 @@ step:
 dt: 0.05
 params:
   - name: k1
-    label: Forward rate *k*₁
+    label: Forward rate constant *k*₁
     min: 0.05
     max: 1
     step: 0.05
     value: 0.4
   - name: k2
-    label: Reverse rate *k*₂
+    label: Reverse rate constant *k*₂
     min: 0.05
     max: 1
     step: 0.05

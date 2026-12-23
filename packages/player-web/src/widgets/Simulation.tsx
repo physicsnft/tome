@@ -63,6 +63,7 @@ export function Simulation({ def, courseId }: WidgetProps<Def>) {
     // All right-hand sides read the previous state, so the order of keys cannot change the result.
     const next: Record<string, number> = { ...s, t: s.t + dt };
     for (const [k, e] of Object.entries(def.step)) next[k] = ev(e, { ...vars, dt }, s[k]);
+    live.current.state = next; // multiple simulation steps can run in a single animation frame
     setState(next);
     if (def.trace) {
       const tv = { ...p, ...next, dt };
@@ -117,7 +118,19 @@ export function Simulation({ def, courseId }: WidgetProps<Def>) {
   }
 
   // ── trace ────────────────────────────────────────────────────────────────
-  const TW = 640, TH = 220, PAD = { l: 46, r: 12, t: 10, b: 28 };
+  // Match the plot's coordinate width to the actual widget, keeping ticks and strokes
+  // at readable CSS pixel sizes when the lesson column becomes narrow.
+  const plot = useRef<SVGSVGElement>(null);
+  const [TW, setWidth] = useState(640);
+  useEffect(() => {
+    if (!plot.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(Math.round(entry.contentRect.width));
+    });
+    observer.observe(plot.current);
+    return () => observer.disconnect();
+  }, [def.trace]);
+  const TH = Math.max(164, Math.min(220, TW / 2)), PAD = { l: 46, r: 12, t: 12, b: 28 };
   const tr = def.trace;
   const xs = trace.map((p) => p.x);
   const yAll = trace.flatMap((p) => p.ys).filter(Number.isFinite);
@@ -136,7 +149,7 @@ export function Simulation({ def, courseId }: WidgetProps<Def>) {
         </svg>
       )}
       {tr && (
-        <svg className="sim-trace" viewBox={`0 0 ${TW} ${TH}`} role="img" aria-label={def.description ?? describeModel(def, vars)}>
+        <svg ref={plot} style={{ fontSize: 13 }} className="sim-trace" viewBox={`0 0 ${TW} ${TH}`} role="img" aria-label={def.description ?? describeModel(def, vars)}>
           <g className="axes"><line x1={PAD.l} x2={TW - PAD.r} y1={sy(Math.max(yr[0], 0))} y2={sy(Math.max(yr[0], 0))} /><line x1={PAD.l} x2={PAD.l} y1={PAD.t} y2={TH - PAD.b} /></g>
           <g className="ticks">
             <text x={PAD.l - 6} y={sy(yr[1]) + 4} textAnchor="end">{+yr[1].toFixed(2)}</text>

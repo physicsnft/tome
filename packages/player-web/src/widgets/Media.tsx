@@ -13,6 +13,7 @@ export function AudioClip({ media, assetUrl, complete = false, attemptKey = 0, c
   const audio = useRef<HTMLAudioElement>(null);
   const [plays, setPlays] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [rate, setRate] = useState(1);
   const [showT, setShowT] = useState((typeof media === 'string' ? undefined : media.transcriptAfter) === 'always');
   useEffect(() => setPlays(0), [attemptKey]);
@@ -21,25 +22,35 @@ export function AudioClip({ media, assetUrl, complete = false, attemptKey = 0, c
   const transcriptMode = m.transcriptAfter ?? 'complete';
   const canShowT = !!m.transcript && (transcriptMode === 'always' || (transcriptMode === 'complete' && (complete || left <= 0)));
 
+  const Container = compact ? 'span' : 'div';
   const play = () => {
     const a = audio.current!;
     if (playing) { a.pause(); a.currentTime = 0; setPlaying(false); return; }
     if (left <= 0) return;
-    a.playbackRate = rate; a.currentTime = 0; a.play(); setPlaying(true); setPlays((p) => p + 1);
+    a.playbackRate = rate;
+    a.currentTime = 0;
+    setFailed(false);
+    setPlaying(true);
+    a.play().then(() => setPlays((p) => p + 1)).catch((error) => {
+      if (error.name === 'AbortError') return;
+      setPlaying(false);
+      setFailed(true);
+    });
   };
   return (
-    <div className={`clip ${compact ? 'compact' : ''}`}>
+    <Container className={`clip ${compact ? 'compact' : ''}`} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
       <audio ref={audio} src={assetUrl(m.src)} preload="metadata" onEnded={() => setPlaying(false)} />
       <button type="button" className={`play ${playing ? 'on' : ''}`} onClick={play} disabled={left <= 0 && !playing} aria-label={playing ? 'Stop' : 'Play'}>{playing ? '■' : '▶'}</button>
+      {failed && <span role="alert" className="small">Audio unavailable. Try again.</span>}
       {!compact && (
         <div className="clip-meta">
-          {speeds.length > 1 && <span className="speeds">{speeds.map((s) => <button key={s} type="button" className={`chip ${rate === s ? 'on' : ''}`} onClick={() => setRate(s)}>{s}×</button>)}</span>}
+          {speeds.length > 1 && <span className="speeds">{speeds.map((s) => <button key={s} type="button" className={`chip ${rate === s ? 'on' : ''}`} onClick={() => { setRate(s); if (audio.current) audio.current.playbackRate = s; }}>{s}×</button>)}</span>}
           {m.playLimit && <span className="dim small">{left > 0 ? `${left} of ${m.playLimit} plays left` : 'No plays left'}</span>}
           {canShowT && <button type="button" className="btn ghost small" onClick={() => setShowT(!showT)}>{showT ? 'Hide transcript' : 'Show transcript'}</button>}
         </div>
       )}
       {showT && m.transcript && <div className="transcript"><Md src={m.transcript} block /></div>}
-    </div>
+    </Container>
   );
 }
 

@@ -1,7 +1,7 @@
 {
   "formatVersion": "1.0.0-rc.1",
   "id": "courses.tome.vectors-visually",
-  "version": "0.2.2",
+  "version": "0.2.5",
   "title": "Vectors, Visually",
   "subtitle": "Arrows, lengths and the dot product — with sliders",
   "description": "A short, hands-on introduction to vectors in the plane. You will learn what a vector is, how to measure its length, how to add and scale vectors, and what the dot product tells you about the angle between them. Every idea comes with an interactive exploration and quick checks.",
@@ -21,7 +21,7 @@
   "estimatedMinutes": 50,
   "assetsByAuthor": true,
   "cover": "assets/images/cover.webp",
-  "changelog": "Author shown as Tome.",
+  "changelog": "Distinguished the triangle sides by colour and expanded the diagram to show the full unit circle.",
   "structure": [
     {
       "id": "basics",
@@ -42,11 +42,11 @@
   ],
   "license": "CC-BY-4.0",
   "contentHashes": {
-    "assets/images/cover.webp": "sha256:9ec040c3dc45fba8f6866455cb2ffce89feb9b67a55537e5534cfae6923b1f8c",
-    "assets/images/vector-3-4.svg": "sha256:7e353f5e4d0876c17903702d3f91e5b259c45b597dcef940424f9d6781b999a0",
-    "lessons/01-what-is-a-vector.md": "sha256:a2a3e97d8d28f90341709c0d3cd6c29a46c29aed0902bf542feaea246f301838",
-    "lessons/02-length.md": "sha256:4042ad45efaed8280b19d86f9efe599411c90abc90ec6a8488c35eef887e1c2a",
-    "lessons/03-adding-and-scaling.md": "sha256:0919a78f9b71c3da10ac329a76a50e431fb8087b8f867ea93e3865f9fc8c391c",
-    "lessons/04-dot-product.md": "sha256:7cca6176548b3508e4e5f1c30575ac16846840d16a2dfdef0666a318d68c9c54"
+    "assets/images/cover.webp": "sha256:404a6332ad64b6926bf72ddc5e66bb76f83dc743158134a13c0c5e3ab5ced89f",
+    "assets/images/vector-3-4.svg": "sha256:3ec2f17cde974a4fdb2d03ae3ae7794a59110ab955771e10a77a440341a13332",
+    "lessons/01-what-is-a-vector.md": "sha256:288db2d5a939e907f494b3d16c66b3256edb0ccf65dc9e70367ffac6a60399e5",
+    "lessons/02-length.md": "sha256:8ad44833b06b2ad9c4b83bea282000aa681beffcb0cd48fa42238de265dc0f5c",
+    "lessons/03-adding-and-scaling.md": "sha256:e8ddbf082d679be5f393a6b89a2fbe8e727162a024a21dc55fa8d36c7eeb089f",
+    "lessons/04-dot-product.md": "sha256:6d6b929a47a2f5439ac0af5bd0f4c002794b6abd53967dd4a2b0e2cad14e3fdf"
   }
 }

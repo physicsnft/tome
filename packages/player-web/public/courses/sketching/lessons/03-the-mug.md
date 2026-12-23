@@ -8,7 +8,7 @@ summary: Your first object, built from one rectangle and two ellipses.
 
 Look at the mug before you draw anything. Not at *a mug* — at **this** one.
 
-![A red mug on a grey table, seen from slightly above](assets/images/ref-mug.png)
+![A red mug on a grey table, seen from slightly above](assets/images/ref-mug.svg)
 
 ## See it as shapes
 
@@ -18,7 +18,7 @@ multiple: true
 options:
   - text: A cylinder — a rectangle with an ellipse top and bottom
     correct: true
-  - text: A torus — the handle is a ring seen edge-on
+  - text: Part of a torus — the curved handle resembles a section of a ring
     correct: true
   - text: A sphere
     explanation: 'A sphere has no straight sides. The mug''s body has straight vertical sides — look at its profile.'
@@ -30,7 +30,7 @@ explanation: 'The body is a cylinder — a rectangle in profile with an ellipse 
 
 ## Exercise 4 — build it
 
-Draw the mug in three passes: the construction (light, fast), the contour (one confident line), the handle. Trace first if you like, then do it beside the trace.
+Draw the mug in three passes: the construction (light, fast), the contour (one confident line), the handle. Use a thin stroke to plan the shapes. Switch to a thicker stroke for the edges you want to keep.
 
 :::widget type="sketch" id="mug-draw"
 prompt: |
@@ -39,10 +39,10 @@ prompt: |
   3. **Handle** — two curves, thicker at the top where it joins the body.
 
   Press *Done* when you have all three. Then compare with the instructor's drawing.
-reference: assets/images/ref-mug.png
-trace: assets/images/trace-mug.png
-traceOpacity: 0.2
-model: assets/images/model-mug.png
+reference: assets/images/ref-mug.svg
+trace: assets/images/trace-mug.svg
+traceOpacity: 0.5
+model: assets/images/model-mug.svg
 palette: ["#1b2030", "#8a90a0", "#c2410c"]
 widths: [2, 4, 8]
 minStrokes: 4
@@ -50,7 +50,7 @@ rubric:
   - The rim ellipse is wider than it is tall, not a circle
   - The bottom of the mug curves the same way as the rim
   - The handle attaches at the side, not at the edge of the rim
-  - My construction lines are lighter than my contour
+  - My construction lines are thinner than my contour
 explanation: 'The order is the lesson. Construction lines get the proportions right while they are still cheap to change, and the contour then commits to them. The base ellipse must curve the same way as the rim, because both are circles seen from the same angle. Most mugs that look wrong have a flat base under a curved rim.'
 :::
 

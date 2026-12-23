@@ -1,7 +1,7 @@
 {
   "formatVersion": "1.0.0-rc.1",
   "id": "courses.tome.chess-tactics",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "title": "Chess Tactics: Forks and Pins",
   "subtitle": "The two patterns that win most amateur games",
   "description": "Learn to spot and play forks and pins. Every position is a puzzle: find the square, make the move. Assumes you know how the pieces move.",
@@ -19,7 +19,7 @@
   "estimatedMinutes": 40,
   "assetsByAuthor": true,
   "cover": "assets/images/cover.png",
-  "changelog": "Author shown as Tome.",
+  "changelog": "Clarified pins and added practice spotting a countercheck.",
   "structure": [
     {
       "id": "forks",
@@ -37,8 +37,8 @@
     }
   ],
   "contentHashes": {
-    "assets/images/cover.png": "sha256:07604d397cc4f162c344273b752035aa651365f9e79219d7bc3ec9bc53e94a83",
-    "lessons/01-the-fork.md": "sha256:845bcc3daf012ead204b0b68c38f5980d2ab3f5758b1e9467608b2c6818213fa",
-    "lessons/02-the-pin.md": "sha256:1e7df05117a3a280e967eff51d189840dd6e53c70735f9bbc9872db43e5ff0bf"
+    "assets/images/cover.png": "sha256:3566d3d617fd7e84f6f2a8579f4aeacb4131e61f3ea661747925c5379824a4b6",
+    "lessons/01-the-fork.md": "sha256:27cef87d702f6a9dabbfa79953486964c315539aa86a4366c7978392e800a65c",
+    "lessons/02-the-pin.md": "sha256:a40d398d1fbbb1812856d0ffda9084e38f0ad23671f2845c1f7d6a9e6adb3eab"
   }
 }

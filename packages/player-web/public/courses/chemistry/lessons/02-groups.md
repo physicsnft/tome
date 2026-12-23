@@ -6,14 +6,14 @@ summary: The handful of arrangements that do most of the chemistry.
 
 # Functional Groups
 
-Most of a large molecule is inert scaffolding. The reactions happen at a **functional group** — a small, recognisable arrangement of atoms that behaves the same way wherever it appears.
+A **functional group** is a small arrangement of atoms that helps predict how a molecule will react. Look for groups that recur on different carbon chains.
 
 ## The hydroxyl group, —OH
 
 :::widget type="molecule" id="propanol-oh"
 smiles: "CCCO"
 name: Propan-1-ol
-prompt: Click the **oxygen** — the hydroxyl group is the reason this is an alcohol rather than a gas.
+prompt: Click the **oxygen** in the hydroxyl group of propan-1-ol.
 answer:
   kind: atom
   accept: [3]
@@ -23,7 +23,7 @@ explanation: 'The oxygen, together with its hydrogen, is the hydroxyl group (–
 
 ## The carboxyl group, —COOH
 
-Acetic acid is what makes vinegar sour. The group on the right — a carbon with a double-bonded oxygen *and* a hydroxyl — is a carboxyl, and it is what makes the molecule an acid.
+Acetic acid is what makes vinegar sour. The highlighted group — a carbon with a double-bonded oxygen *and* a hydroxyl — is a carboxyl, and it is what makes the molecule an acid.
 
 :::widget type="molecule" id="acetic-acid"
 smiles: "CC(=O)O"
@@ -45,12 +45,12 @@ explanation: 'One oxygen is double-bonded to the carbon (C=O); the other carries
 :::widget type="molecule" id="name-the-group"
 smiles: "CCC(=O)O"
 name: Propanoic acid
-prompt: What is the name of the group at the right-hand end of this molecule?
+prompt: What functional group contains both oxygen atoms in this molecule?
 answer:
   kind: text
-  accept: ["carboxyl", "carboxyl group", "carboxylic acid", "cooh"]
-hint: It is what every organic acid has in common.
-explanation: 'A carbon with a double-bonded oxygen and an –OH on the same atom is a **carboxyl** group, –COOH. It is the same group you selected in acetic acid; propanoic acid just has one more carbon in its chain. The group, not the chain length, decides how the molecule behaves.'
+  accept: ["carboxyl", "carboxyl group", "carboxylic acid", "carboxylic acid group", "cooh", "-cooh", "–cooh", "—cooh"]
+hint: Look for the same pair of bonds you saw in acetic acid.
+explanation: 'A carbon with a double-bonded oxygen and an –OH on the same atom is a **carboxyl** group, –COOH. You selected its two oxygens in acetic acid; propanoic acid just has one more carbon in its chain. Both molecules can donate H⁺ from this group.'
 :::
 
 ## A molecule you have met
@@ -59,8 +59,11 @@ explanation: 'A carbon with a double-bonded oxygen and an –OH on the same atom
 smiles: "CC(=O)Oc1ccccc1C(=O)O"
 name: Aspirin
 showFormula: true
-prompt: A benzene ring, an ester on one side, a carboxylic acid on the other. Click any atom to explore; there is nothing to get wrong here.
+highlight: [10, 11, 12]
+prompt: Find the highlighted carboxyl group on the benzene ring. Compare it with the ester on the other side. Both contain C=O, but only the carboxyl group has an –OH on that same carbon.
 :::
+
+Two more patterns will help with the next exercise. In a simple **amine**, a carbon chain can end in –NH₂. In an **alkene**, two carbons share a double bond, C=C.
 
 :::widget type="matching" id="groups-match"
 prompt: Match each group to what it makes the molecule.
@@ -74,7 +77,7 @@ pairs:
   - left: "C=C"
     right: An alkene
 hint: 'Two of these were in this lesson already. For the others, -amine and -ene are in the names.'
-explanation: 'The group decides the family, whatever the chain is attached to. –OH makes an alcohol (ethanol, propanol); –COOH makes a carboxylic acid (acetic, propanoic); –NH₂, built on nitrogen, makes an amine; and a C=C double bond makes an alkene, the -ene ending.'
+explanation: 'Start with a simple hydrocarbon chain and look for the feature that defines each family. –OH makes an alcohol (ethanol, propanol); –COOH makes a carboxylic acid (acetic, propanoic); –NH₂, built on nitrogen, makes an amine; and a C=C double bond makes an alkene, the -ene ending.'
 :::
 
 ## Reactions, written as equations

@@ -17,7 +17,7 @@ The dot product measures **how much two vectors point in the same direction**. T
 
 $$\vec a \cdot \vec b = |\vec a|\,|\vec b|\cos\theta$$
 
-where $\theta$ is the angle between them.
+For two non-zero vectors, $\theta$ is the angle between them. Hold both lengths fixed and vary the angle.
 
 | Angle $\theta$ | $\cos\theta$ | Dot product |
 |---|---|---|
@@ -33,7 +33,7 @@ Two non-zero vectors are perpendicular **if and only if** their dot product is z
 params:
   - {name: theta, min: 0, max: 180, step: 5, default: 60, label: Angle $\theta$}
 geometry:
-  view: {x: [-1.5, 1.5], y: [-0.5, 1.5]}
+  view: {x: [-1.5, 1.5], y: [-1.25, 1.25]}
   shapes:
     - {kind: circle, center: [0, 0], radius: 1, color: muted}
     - {kind: vector, to: [1, 0], label: $\hat a$, color: blue}
@@ -44,7 +44,7 @@ geometry:
 outputs:
   - {label: $\theta$, expr: theta, precision: 0, suffix: "°"}
   - {label: $\hat a \cdot \hat b = \cos\theta$, expr: cos(theta * pi / 180), precision: 3}
-caption: The red segment on the $x$-axis is the *projection* of $\hat b$ onto $\hat a$ — that length **is** the dot product of two unit vectors.
+caption: The red segment shows the projection of $\hat b$ onto $\hat a$. For these unit vectors the dot product is the **signed** distance from the origin to the projected point. Try $60°$ and $120°$. The segment has length $0.5$ both times, but pointing left gives $-0.5$.
 :::
 
 :::details summary="Why are the two formulas equal?"
@@ -78,7 +78,7 @@ options:
     explanation: Same direction as $(2,6)$.
 shuffle: true
 hint: 'Perpendicular means the dot product is zero. Try each option.'
-explanation: 'Two vectors are perpendicular exactly when their dot product is zero. $(2,6) \cdot (3,-1) = 6 - 6 = 0$. A quick way to find one: swap the components and negate one of them. $(2,6)$ gives $(6,-2)$, and $(3,-1)$ is that same direction, halved.'
+explanation: 'Two non-zero vectors are perpendicular exactly when their dot product is zero. $(2,6) \cdot (3,-1) = 6 - 6 = 0$. A quick way to find one: swap the components and negate one of them. $(2,6)$ gives $(6,-2)$, and $(3,-1)$ is that same direction, halved.'
 :::
 
 :::widget type="free-text" id="q-explain-zero"
@@ -94,7 +94,7 @@ explanation: 'Both answers in the model answer are the same idea. The geometric 
 cards:
   - front: Length of $(v_x, v_y)$
     back: $\sqrt{v_x^2 + v_y^2}$
-  - front: Unit vector of $\vec v$
+  - front: Unit vector in the direction of non-zero $\vec v$
     back: $\vec v / |\vec v|$
   - front: $\vec a \cdot \vec b$ (components)
     back: $a_x b_x + a_y b_y$
