@@ -77,3 +77,8 @@ export function describeWait(ms: number): string {
   const days = Math.round(ms / DAY);
   return days === 1 ? 'tomorrow' : `in ${days} days`;
 }
+
+/** A retry adds a turn, but leaves the number of cards to learn unchanged. */
+export function reviewCounter(turn: number, done: number, total: number, retry: boolean) {
+  return `Turn ${turn} · ${done} of ${total} ${total === 1 ? 'card' : 'cards'} done${retry ? ' · retry' : ''}`;
+}

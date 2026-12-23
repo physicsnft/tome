@@ -27,7 +27,7 @@ export function NumericInput({ def, courseId, assetUrl }: WidgetProps<Def>) {
     <Frame kind="Enter a number" complete={st.complete} audio={def.audio} assetUrl={assetUrl} attemptKey={attempt}>
       <div className="prompt"><Md src={def.prompt} block /></div>
       <form className="row" onSubmit={(e) => { e.preventDefault(); if (!st.complete) check(); }}>
-        <input className="input num" inputMode="decimal" value={value} onChange={(e) => { setValue(e.target.value); setResult(null); }} disabled={st.complete} aria-label="Your answer" />
+        <input className="input num" inputMode={def.answer < 0 ? 'text' : 'decimal'} value={value} onChange={(e) => { setValue(e.target.value); setResult(null); }} disabled={st.complete} aria-label="Your answer" />
         {def.unit && <span className="unit">{def.unit}</span>}
         {!st.complete && <button className="btn primary" type="submit" disabled={!value.trim()}>Check</button>}
       </form>

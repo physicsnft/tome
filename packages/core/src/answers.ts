@@ -1,6 +1,6 @@
 /** Accept a complete decimal, including a decimal comma, but never a numeric prefix like "2" in "2 kg". */
 export function parseDecimal(input: string): number | null {
-  const text = input.trim().replace(',', '.');
+  const text = input.trim().replaceAll('−', '-').replace(',', '.');
   if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) return null;
   const value = Number(text);
   return Number.isFinite(value) ? value : null;

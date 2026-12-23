@@ -162,5 +162,30 @@
     "minutes": 35,
     "sizeBytes": 10471,
     "changelog": "Enlarged the recipe and print dimensions for small screens."
+  },
+  {
+    "courseId": "courses.tome.inside-llms",
+    "dir": "inside-llms",
+    "title": "Inside a Language Model",
+    "subtitle": "From a radio bulletin to a working attention head",
+    "priceCents": 0,
+    "currency": "EUR",
+    "version": "1.0.0",
+    "authors": [
+      "Tome"
+    ],
+    "tags": [
+      "ai",
+      "llms",
+      "transformers",
+      "math"
+    ],
+    "description": "Rebuild a missing weather bulletin one token at a time. Mix vectors, tune probabilities and calculate a Transformer attention head by hand. Then measure a tiny forecaster’s training loss and decide what to put on air. Basic arithmetic is enough.",
+    "level": "beginner",
+    "minutes": 51,
+    "changelog": "First release with eight lessons, five interactive labs and a worked attention calculation.",
+    "bundleUrl": "/bundles/courses.tome.inside-llms-1.0.0.course",
+    "sizeBytes": 16363,
+    "cover": "/courses/inside-llms/assets/images/cover.svg?v=3ded0c82"
   }
 ]

@@ -1,3 +1,4 @@
+import { useSliders } from '../lib/useSliders.ts';
 import './notation.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import abcjs from 'abcjs';
@@ -22,7 +23,10 @@ export function Score({ def, courseId, assetUrl }: WidgetProps<Def>) {
   const host = useRef<HTMLDivElement>(null);
   const [staffWidth, setStaffWidth] = useState(640);
   const stopRef = useRef<(() => void) | null>(null);
-  const [tempo, setTempo] = useState(def.tempo ?? 90);
+  const { values, set } = useSliders(courseId, def.id, def.tempoRange ? [
+    { name: 'tempo', min: def.tempoRange[0], max: def.tempoRange[1], step: 1, default: def.tempo ?? 90 },
+  ] : []);
+  const tempo = values.tempo ?? def.tempo ?? 90;
   const [playing, setPlaying] = useState(false);
   const [sel, setSel] = useState<string[]>(st.data?.notes ?? []);
   const [text, setText] = useState('');
@@ -205,7 +209,7 @@ export function Score({ def, courseId, assetUrl }: WidgetProps<Def>) {
         {def.tempoRange && (
           <label className="small dim tempo">
             {tempo} bpm
-            <input type="range" min={def.tempoRange[0]} max={def.tempoRange[1]} value={tempo} onChange={(e) => { stop(); setTempo(Number(e.target.value)); }} aria-label="Tempo" />
+            <input type="range" min={def.tempoRange[0]} max={def.tempoRange[1]} value={tempo} onChange={(e) => { stop(); set('tempo', Number(e.target.value)); }} aria-label="Tempo" />
           </label>
         )}
         {(def.highlight ?? []).filter((h) => h.label).map((h, i) => <span key={i} className="badge amber"><Md src={h.label!} /></span>)}

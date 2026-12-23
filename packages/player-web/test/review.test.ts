@@ -1,4 +1,4 @@
-import { schedule, preview, cardKey, buildQueue, nextDue, BOX_DAYS } from '../src/lib/review.ts';
+import { reviewCounter, schedule, preview, cardKey, buildQueue, nextDue, BOX_DAYS } from '../src/lib/review.ts';
 const DAY = 864e5, t0 = Date.UTC(2026, 0, 1);
 let ok = 0, bad = 0;
 const eq = (name: string, a: unknown, b: unknown) => { const pass = JSON.stringify(a) === JSON.stringify(b); pass ? ok++ : bad++; if (!pass) console.log('FAIL', name, a, '!==', b); };
@@ -19,6 +19,8 @@ let top = { box: 5, due: t0, reps: 9, lapses: 0 }; eq('ceiling', schedule(top, '
 eq('preview again', preview(undefined, 'again', t0), 'this session');
 eq('preview hard new', preview(undefined, 'hard', t0), '12 h');
 eq('preview good box2', preview({ box: 2, due: t0, reps: 2, lapses: 0 }, 'good', t0), '7 days');
+eq('retry keeps the four-card total', reviewCounter(5, 3, 4, true), 'Turn 5 · 3 of 4 cards done · retry');
+eq('one card', reviewCounter(1, 0, 1, false), 'Turn 1 · 0 of 1 card done');
 // Keys follow content, not position
 eq('key stable', cardKey('**AN**'), cardKey('**AN**'));
 eq('key differs', cardKey('AN') === cardKey('AŠ'), false);

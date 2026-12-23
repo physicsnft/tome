@@ -1,0 +1,22 @@
+{
+  "formatVersion": "1.0.0-rc.9",
+  "id": "courses.tome.inside-llms",
+  "version": "1.0.0",
+  "changelog": "First release with eight lessons, five interactive labs and a worked attention calculation.",
+  "title": "Inside a Language Model",
+  "subtitle": "From a radio bulletin to a working attention head",
+  "description": "Rebuild a missing weather bulletin one token at a time. Mix vectors, tune probabilities and calculate a Transformer attention head by hand. Then measure a tiny forecaster’s training loss and decide what to put on air. Basic arithmetic is enough.",
+  "language": "en",
+  "authors": [{ "name": "Tome" }],
+  "tags": ["ai", "llms", "transformers", "math"],
+  "level": "beginner",
+  "estimatedMinutes": 51,
+  "assetsByAuthor": true,
+  "cover": "assets/images/cover.svg",
+  "structure": [
+    { "id": "signal", "title": "The signal", "lessons": ["lessons/01.md", "lessons/02.md", "lessons/03.md"] },
+    { "id": "head", "title": "Inside attention", "lessons": ["lessons/04.md", "lessons/05.md"] },
+    { "id": "model", "title": "The full model", "lessons": ["lessons/06.md", "lessons/07.md", "lessons/08.md"] }
+  ],
+  "contentHashes": {}
+}

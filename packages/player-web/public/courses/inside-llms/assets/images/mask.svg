@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="292" viewBox="0 0 360 292">
+<title>Which keys can each query see?</title>
+<rect width="360" height="292" rx="14" fill="#12233b"/>
+<g fill="#fff9eb" font-family="sans-serif" font-size="17" text-anchor="middle">
+<text x="219" y="27" fill="#71edd5" font-weight="bold">Keys</text>
+<text x="50" y="59" fill="#71edd5" font-weight="bold">Query</text>
+<text x="135" y="59">Rain</text><text x="219" y="59">by</text><text x="303" y="59">noon</text>
+<text x="50" y="105">Rain</text><text x="50" y="163">by</text><text x="50" y="221">noon</text>
+<text x="104" y="271">Allowed</text><text x="264" y="271">Blocked</text>
+</g>
+<path d="M94 72H345M94 128H345M94 186H345M94 244H345M177 72V244M261 72V244" stroke="#51647c" fill="none"/>
+<g fill="#71edd5">
+<circle cx="135" cy="99" r="13"/><circle cx="135" cy="157" r="13"/><circle cx="219" cy="157" r="13"/><circle cx="135" cy="215" r="13"/><circle cx="219" cy="215" r="13"/><circle cx="303" cy="215" r="13"/><circle cx="46" cy="265" r="10"/>
+</g>
+<path d="M210 90l18 18m0-18l-18 18M294 90l18 18m0-18l-18 18M294 148l18 18m0-18l-18 18M197 258l14 14m0-14l-14 14" stroke="#ffa878" stroke-width="5" stroke-linecap="round"/>
+</svg>

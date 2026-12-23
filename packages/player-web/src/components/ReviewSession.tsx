@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Item, type ItemDef } from '../widgets/Media.tsx';
-import { buildQueue, describeWait, nextDue, preview, schedule, type Grade } from '../lib/review.ts';
+import { buildQueue, describeWait, nextDue, preview, reviewCounter, schedule, type Grade } from '../lib/review.ts';
 import { readDeck, writeCard } from '../lib/deck.ts';
 import { useNow } from '../lib/useNow.ts';
 import { useProgress } from '../lib/progress.ts';
@@ -22,7 +22,7 @@ export function ReviewSession({ cards, assetUrl, allowNew, onBrowse, emptyHint }
   const id = (c: ReviewCard) => `${c.courseId}:${c.widgetId}#${c.key}`;
 
   // The queue is fixed when the session starts: grading a card must not reshuffle what is in front of you.
-  const [session, setSession] = useState<{ queue: ReviewCard[]; cram: boolean } | null>(null);
+  const [session, setSession] = useState<{ queue: ReviewCard[]; total: number; cram: boolean } | null>(null);
   const [pos, setPos] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(0);
@@ -31,7 +31,8 @@ export function ReviewSession({ cards, assetUrl, allowNew, onBrowse, emptyHint }
   const snapshotStates = () => Object.fromEntries(cards.map((c) => [id(c), stateOf(c)]).filter(([, s]) => s));
   const start = (cram = false) => {
     const q = cram ? { due: cards, fresh: [] as ReviewCard[] } : buildQueue(cards, id, snapshotStates(), now(), allowNew ? 20 : 0);
-    setSession({ queue: [...q.due, ...q.fresh], cram });
+    const queue = [...q.due, ...q.fresh];
+    setSession({ queue, total: queue.length, cram });
     setPos(0); setFlipped(false); setDone(0);
   };
   useEffect(() => { start(); }, [cards.map(id).join('|')]);
@@ -84,7 +85,7 @@ export function ReviewSession({ cards, assetUrl, allowNew, onBrowse, emptyHint }
   return (
     <div className="review">
       <div className="review-meta dim small" aria-live="polite">
-        Card {pos + 1} of {session.queue.length}
+        {reviewCounter(pos + 1, done, session.total, session.queue.indexOf(card) < pos)}
         {session.cram ? ' · practice' : !st ? ' · new' : st.box === 0 ? ' · still learning' : ` · seen ${st.reps} time${st.reps === 1 ? '' : 's'}`}
       </div>
       <div ref={cardRef} role="button" tabIndex={0} className={`card ${flipped ? 'flipped' : ''}`}

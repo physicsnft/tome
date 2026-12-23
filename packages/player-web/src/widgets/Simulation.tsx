@@ -1,5 +1,6 @@
+import { useSliders } from '../lib/useSliders.ts';
 import { parseDecimal } from '@tome/core';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { expr } from '@tome/core';
 import { Md } from '../render/Inline.tsx';
 import { useWidgetState } from '../lib/progress.ts';
@@ -40,8 +41,9 @@ export function Simulation({ def, courseId }: WidgetProps<Def>) {
   // `dt` may also be a slider: an author who exposes the time step expects moving it to change the step,
   // and silently ignoring the param is worse than either honouring it or rejecting it.
   const dtOf = (p: Record<string, number>) => p.dt ?? def.dt ?? 0.05;
-  const initialParams = useMemo(() => Object.fromEntries((def.params ?? []).map((p) => [p.name, p.value ?? p.default ?? (p.min + p.max) / 2])), [def]);
-  const [params, setParams] = useState<Record<string, number>>(initialParams);
+  const { values: params, set: setParam } = useSliders(courseId, def.id, (def.params ?? []).map(p => ({
+    ...p, default: p.default ?? (p.min + p.max) / 2, step: p.step ?? (p.max - p.min) / 100,
+  })));
   const [state, setState] = useState<Record<string, number>>({ ...def.state, t: 0 });
   const [running, setRunning] = useState(!!def.autoplay);
   const [trace, setTrace] = useState<{ x: number; ys: number[] }[]>([]);
@@ -179,7 +181,7 @@ export function Simulation({ def, courseId }: WidgetProps<Def>) {
         <label key={p.name} className="sim-param">
           <span><Md src={p.label ?? p.name} /> <strong>{params[p.name].toFixed(2)}{p.unit ?? ''}</strong></span>
           <input type="range" min={p.min} max={p.max} step={p.step ?? (p.max - p.min) / 100} value={params[p.name]}
-            onChange={(e) => setParams({ ...params, [p.name]: Number(e.target.value) })} aria-label={p.label ?? p.name} />
+            onChange={(e) => setParam(p.name, Number(e.target.value))} aria-label={p.label ?? p.name} />
         </label>
       ))}
       {budget && <p className="dim small">{budget}</p>}

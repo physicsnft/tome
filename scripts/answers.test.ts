@@ -3,7 +3,19 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { checkBlank, checkTableCell, parseDecimal, parseFillBlank, parseLesson, validateWidget } from '@tome/core';
+import { moveItem } from '../packages/player-web/src/widgets/Ordering.tsx';
+import { restoreSliders } from '../packages/player-web/src/lib/useSliders.ts';
 import { Md } from '../packages/player-web/src/render/Inline.tsx';
+
+const shuffled = [3, 0, 1, 2];
+assert.deepEqual(moveItem(shuffled, 0, 3), [0, 1, 2, 3]);
+assert.deepEqual(moveItem(shuffled, 3, 0), [2, 3, 0, 1]);
+assert.deepEqual(moveItem(shuffled, 1, 2), [3, 1, 0, 2]);
+assert.deepEqual(shuffled, [3, 0, 1, 2]);
+const params = [{ name: 'x', min: -1, max: 1, step: 0.1, default: 0.2 }, { name: 'y', min: 1, max: 10, value: 5 }];
+assert.deepEqual(restoreSliders(params, { x: -0.3, y: 7, removed: 1 }), { x: -0.3, y: 7 });
+assert.deepEqual(restoreSliders(params, { x: 0.15, y: 11 }), { x: 0.2, y: 5 });
+assert.deepEqual(restoreSliders(params, { x: NaN }), { x: 0.2, y: 5 });
 
 const choice = {
   id: 'choices', type: 'multiple-choice', prompt: 'Pick the vowels.',
@@ -26,6 +38,11 @@ for (const input of ['', ' ', '1.2.3', '2kg', '2e', 'Infinity', '1e500', '0x10',
 }
 assert.equal(parseDecimal(' +.5e-2 '), 0.005);
 assert.equal(parseDecimal('-1,5'), -1.5);
+assert.equal(parseDecimal('−4'), -4);
+assert.equal(parseDecimal(' −1,5e−2 '), -0.015);
+assert.equal(parseDecimal('2−1'), null);
+assert.equal(parseDecimal('−−4'), null);
+assert.ok(checkBlank(parseFillBlank('{{=-4}}').blanks[0], '−4'));
 const { blanks, problems } = parseFillBlank('{{ Yes | Y }} {{=1~0.1}} {{=0}}');
 assert.deepEqual(problems, []);
 assert.equal(checkBlank(blanks[0], ' y '), true);

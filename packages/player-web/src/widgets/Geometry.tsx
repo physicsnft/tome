@@ -1,3 +1,4 @@
+import { useSliders } from '../lib/useSliders.ts';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { expr } from '@tome/core';
 import { Md } from '../render/Inline.tsx';
@@ -15,12 +16,12 @@ const col = (c?: string) => COLORS[c ?? 'primary'] ?? COLORS.primary;
 const ev = (e: string | number, vars: Record<string, number>) => { try { return expr.evalExpr(e, vars); } catch { return NaN; } };
 
 /** Standalone geometry widget: owns its params. */
-export function GeometryWidget({ def }: WidgetProps<Def>) {
-  const [vars, setVars] = useState<Record<string, number>>(Object.fromEntries((def.params ?? []).map((p) => [p.name, p.default ?? p.min])));
+export function GeometryWidget({ def, courseId }: WidgetProps<Def>) {
+  const { values: vars, set, setPair } = useSliders(courseId, def.id, def.params ?? []);
   return (
     <Frame kind="Explore" graded={false}>
-      <SceneView scene={def} vars={vars} params={def.params ?? []} onChange={(k, v) => setVars((s) => ({ ...s, [k]: v }))} onChange2={(a, av, b, bv) => setVars((s) => ({ ...s, [a]: av, [b]: bv }))} />
-      {def.params && <Sliders params={def.params} vars={vars} onChange={(k, v) => setVars((s) => ({ ...s, [k]: v }))} />}
+      <SceneView scene={def} vars={vars} params={def.params ?? []} onChange={set} onChange2={setPair} />
+      {def.params && <Sliders params={def.params} vars={vars} onChange={set} />}
       {def.caption && <p className="caption"><Md src={def.caption} /></p>}
     </Frame>
   );

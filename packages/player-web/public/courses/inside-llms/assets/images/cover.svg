@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+<title>Inside a Language Model</title>
+<rect width="600" height="800" fill="#12233b"/>
+<g font-family="sans-serif" font-weight="bold" fill="#fff9eb">
+<text x="39" y="64" font-size="24" letter-spacing="5" fill="#71edd5">TOME   /   AI LAB</text>
+<text x="34" y="181" font-size="105" letter-spacing="-5">Inside a</text>
+<text x="31" y="282" font-size="97" letter-spacing="-5" textLength="533" lengthAdjust="spacingAndGlyphs">Language</text>
+<text x="33" y="384" font-size="106" letter-spacing="-5">Model</text>
+</g>
+<circle cx="473" cy="484" r="82" fill="#ff975f"/>
+<path d="M40 89H560M40 745H560" stroke="#fff9eb" stroke-width="3"/>
+<g fill="none" stroke="#71edd5" stroke-width="13" stroke-linecap="round">
+<path d="M48 700v-30"/>
+<path d="M69 700v-65"/>
+<path d="M90 700v-138"/>
+<path d="M111 700v-186"/>
+<path d="M132 700v-171"/>
+<path d="M153 700v-107"/>
+<path d="M174 700v-45"/>
+<path d="M195 700v-33"/>
+<path d="M216 700v-76"/>
+<path d="M237 700v-135"/>
+<path d="M258 700v-159"/>
+<path d="M279 700v-130"/>
+<path d="M300 700v-73"/>
+<path d="M321 700v-33"/>
+<path d="M342 700v-39"/>
+<path d="M363 700v-81"/>
+<path d="M384 700v-121"/>
+<path d="M405 700v-125"/>
+<path d="M426 700v-93"/>
+<path d="M447 700v-50"/>
+<path d="M468 700v-30"/>
+<path d="M489 700v-45"/>
+<path d="M510 700v-77"/>
+<path d="M531 700v-98"/>
+<path d="M552 700v-90"/>
+</g>
+<g fill="#fff9eb"><circle cx="48" cy="644" r="6"/><circle cx="69" cy="609" r="6"/><circle cx="90" cy="536" r="6"/><circle cx="111" cy="488" r="6"/><circle cx="132" cy="503" r="6"/><circle cx="153" cy="567" r="6"/><circle cx="174" cy="629" r="6"/><circle cx="195" cy="641" r="6"/><circle cx="216" cy="598" r="6"/><circle cx="237" cy="539" r="6"/><circle cx="258" cy="515" r="6"/><circle cx="279" cy="544" r="6"/><circle cx="300" cy="601" r="6"/><circle cx="321" cy="641" r="6"/><circle cx="342" cy="635" r="6"/><circle cx="363" cy="593" r="6"/><circle cx="384" cy="553" r="6"/><circle cx="405" cy="549" r="6"/><circle cx="426" cy="581" r="6"/><circle cx="447" cy="624" r="6"/><circle cx="468" cy="644" r="6"/><circle cx="489" cy="629" r="6"/><circle cx="510" cy="597" r="6"/><circle cx="531" cy="576" r="6"/><circle cx="552" cy="584" r="6"/></g>
+</svg>
