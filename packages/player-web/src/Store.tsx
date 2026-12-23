@@ -6,6 +6,7 @@ import { downloadOwned, type DownloadState } from './lib/download.ts';
 import { listInstalled } from './lib/store.ts';
 import { isNative } from './lib/platform.ts';
 import { freePreview, isFree } from './lib/preview.ts';
+import './Store.css';
 import { SignInNudge } from './SignInNudge.tsx';
 
 /**
@@ -18,13 +19,25 @@ export function Store({ go }: { go: (r: any) => void }) {
   const [catalog, setCatalog] = useState<CatalogEntry[] | null>(cachedCatalog);
   const [installedIds, setInstalledIds] = useState<string[]>([]);
   const [, bump] = useState(0);
+  const [unavailable, setUnavailable] = useState(false);
   useEntitlements(); // re-render when the ledger changes (purchase, sync, revocation)
-  useEffect(() => { fetchCatalog().then(setCatalog).catch(() => setCatalog((c) => c ?? [])); listInstalled().then((r) => setInstalledIds(r.map((x) => x.courseId))); }, []);
+  const refresh = () => {
+    setUnavailable(false);
+    fetchCatalog().then(setCatalog).catch(() => setUnavailable(true));
+  };
+  useEffect(() => { refresh(); listInstalled().then((r) => setInstalledIds(r.map((x) => x.courseId))); }, []);
   const [f, setF] = useFilter();
   const shown = useMemo(() => (catalog ?? []).filter((e) => matches(e, f)), [catalog, f]);
+  if (!catalog && unavailable) return (
+    <main className="library store">
+      <h1>Store</h1>
+      <p role="alert">Couldn’t load the store. Check your connection and try again.</p>
+      <button className="btn primary" onClick={refresh}>Retry</button>
+    </main>
+  );
   if (!catalog) return <main className="library"><p className="dim">Loading the store…</p></main>;
   return (
-    <main className="library">
+    <main className="library store">
       <h1>Store</h1>
       <p className="lede">{freePreview
         ? 'Every course here is free. Get one and it is yours to keep: offline, with no account and no expiry.'
@@ -35,7 +48,7 @@ export function Store({ go }: { go: (r: any) => void }) {
         ? <div className="shelf">
             {shown.map((e) => <StoreCard key={e.courseId} entry={e} installed={installedIds.includes(e.courseId)} onAuthor={(a) => setF({ ...f, author: a })} onChange={() => { listInstalled().then((r) => setInstalledIds(r.map((x) => x.courseId))); bump((n) => n + 1); }} go={go} />)}
           </div>
-        : <p className="empty">No course matches {describe(f)}. <button className="linklike" onClick={() => setF(NO_FILTER)}>Show all courses</button></p>}
+        : <p className="empty" role="status">No course matches {describe(f)}. <button className="linklike" onClick={() => setF(NO_FILTER)}>Show all courses</button></p>}
     </main>
   );
 }
@@ -71,7 +84,7 @@ function StoreCard({ entry, installed, onChange, onAuthor, go }: { entry: Catalo
     try { await downloadOwned(entry, setState); onChange(); }
     catch (e: any) { setError(e.message ?? String(e)); setState({ phase: 'error', received: 0, total: 0 }); }
   };
-  const pct = state && state.total ? Math.round((100 * state.received) / state.total) : 0;
+  const pct = state && state.total ? Math.min(100, Math.round((100 * state.received) / state.total)) : 0;
 
   return (
     <div className="book store-card">
@@ -81,22 +94,30 @@ function StoreCard({ entry, installed, onChange, onAuthor, go }: { entry: Catalo
         <h2>{entry.title}</h2>
         <p>{entry.subtitle}</p>
         {entry.authors?.length ? <p className="by dim small">by {entry.authors.map((a, i) => <span key={a}>{i > 0 && ', '}<button className="linklike" onClick={() => onAuthor(a)} title={`All courses by ${a}`}>{a}</button></span>)}</p> : null}
+      </div>
+      {entry.description && (
+        <details className="store-details">
+          <summary aria-label={`About this course — ${entry.title}`}>About this course</summary>
+          <p>{entry.description}</p>
+        </details>
+      )}
+      <div className="store-footer">
         <span className="dim small">{free ? 'Free' : formatPrice(entry.priceCents, entry.currency)}{entry.sizeBytes ? ` · ${fmtSize(entry.sizeBytes)} download` : ''}</span>
-        <div className="row store-actions">
+        <div className="row store-actions" aria-live="polite">
           {!owned && <button className="btn primary" onClick={buy} disabled={buying}>{free ? 'Get it free' : buying ? 'Purchasing…' : `Buy ${formatPrice(entry.priceCents, entry.currency)}`}</button>}
           {owned && !installed && <button className="btn primary" onClick={download} disabled={!!state && state.phase !== 'error'}>{state ? phaseLabel(state, pct) : 'Download'}</button>}
           {owned && installed && <button className="btn" onClick={() => go({ view: 'library' })}>In your library →</button>}
           {owned && !freePreview && <span className="badge green">Owned</span>}
         </div>
-        {state && state.phase === 'downloading' && <div className="bar"><span style={{ width: `${pct}%` }} /></div>}
-        {error && <p className="feedback no">{error}</p>}
+        {state?.phase === 'downloading' && state.total > 0 && <div className="bar"><span style={{ width: `${pct}%` }} /></div>}
+        {error && <p className="feedback no" role="alert">{error}</p>}
         {owned && !installed && !state && <p className="dim small">{freePreview ? 'Removed from this device. Download it again any time.' : 'Owning and downloading are separate: remove the download any time, the course stays yours.'}</p>}
       </div>
     </div>
   );
 }
 
-const phaseLabel = (s: DownloadState, pct: number) => (s.phase === 'downloading' ? `Downloading ${pct}%` : s.phase === 'verifying' ? 'Checking signature…' : s.phase === 'done' ? 'Installed' : s.phase === 'error' ? 'Retry' : 'Installing…');
+const phaseLabel = (s: DownloadState, pct: number) => (s.phase === 'downloading' ? (s.total ? `Downloading ${pct}%` : 'Downloading…') : s.phase === 'verifying' ? 'Checking signature…' : s.phase === 'done' ? 'Installed' : s.phase === 'error' ? 'Retry' : 'Installing…');
 
 /* ── Search and filters ─────────────────────────────────────────────────────
    Everything runs on the catalog already on the device, so it works offline and needs no server. The filter is
@@ -130,7 +151,7 @@ function StoreFilters({ catalog, f, setF }: { catalog: CatalogEntry[]; f: Filter
       <label className="store-search">
         <span className="visually-hidden">Search courses</span>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-        <input id="store-search" type="search" placeholder="Search courses, topics or authors" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
+        <input id="store-search" type="search" placeholder="Courses, topics or authors" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
       </label>
       {subjects.length > 1 && (
         <div className="chips" role="group" aria-label="Subject">

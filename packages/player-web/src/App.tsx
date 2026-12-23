@@ -6,6 +6,7 @@ import { listInstalled, originOf, uninstall, type Installed } from './lib/store.
 import { fetchCatalog, isNewer, type CatalogEntry } from './lib/catalog.ts';
 import { downloadOwned, type DownloadState } from './lib/download.ts';
 import { Store } from './Store.tsx';
+import './Library.css';
 import { AccountBar } from './Account.tsx';
 import { ThemeMenu } from './ThemeMenu.tsx';
 import { SignInNudge } from './SignInNudge.tsx';
@@ -177,9 +178,9 @@ function Library({ go }: { go: (r: Route) => void }) {
   const ownedIds = ents.filter((e) => !e.revokedAt).map((e) => e.courseId);
   const elsewhere = catalog.filter((c) => ownedIds.includes(c.courseId) && !installed.some((i) => i.courseId === c.courseId));
   const revoked = ents.filter((e) => e.revokedAt && installed.some((i) => i.courseId === e.courseId));
-  if (!courses) return <main className="library"><p className="dim">Opening your library…</p></main>;
+  if (!courses) return <main className="library collection"><p className="dim">Opening your library…</p></main>;
   return (
-    <main className="library">
+    <main className="library collection">
       <h1>Your library</h1>
       <p className="lede">Every course here is yours. Open it now, or in ten years — it works the same, online or off.</p>
       {revoked.length > 0 && <p className="feedback no">{revoked.map((r) => `“${catalog.find((c) => c.courseId === r.courseId)?.title ?? r.courseId}” was refunded (${r.revokedReason}). It stays on this device until you remove it.`).join(' ')}</p>}
@@ -294,7 +295,7 @@ function CourseView({ dir, lessonId, go }: { dir: string; lessonId?: string; go:
       <nav className={`toc ${tocOpen ? 'open' : ''}`} aria-label="Course contents">
         <div className="toc-title"><h2>{course.manifest.title}</h2><span className="dim small">{done}/{total} complete</span></div>
         <button type="button" className="toc-toggle" aria-expanded={tocOpen} aria-controls="toc-body" onClick={() => setTocOpen(!tocOpen)}>
-          <span className="toc-toggle-label"><span className="eyebrow">{course.manifest.title} · {reviewing ? 'review' : `${idx + 1} of ${course.lessons.length}`}</span>{reviewing ? 'Cards due today' : lesson.frontMatter.title}</span>
+          <span className="toc-toggle-label"><span className="eyebrow">{course.manifest.title} · {reviewing ? 'review' : `${idx + 1} of ${course.lessons.length}`}</span><span>{reviewing ? 'Cards due today' : lesson.frontMatter.title}</span></span>
           <span className="toc-toggle-action">{tocOpen ? 'Close' : 'Contents'}{due > 0 && !tocOpen ? <span className="toc-due-dot" aria-label={`${due} cards due`} /> : null}</span>
         </button>
         <div id="toc-body" className="toc-body">

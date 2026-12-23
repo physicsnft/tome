@@ -1,0 +1,44 @@
+/* The store shares the library shelf, but its cards have multiple actions. */
+.store .store-search, .store .chip:not(.on), .store-actions .btn:not(.primary) {
+  border-color: var(--control-rule);
+}
+.store .store-search, .store-search input::placeholder, .store .store-card .dim,
+.store .store-card .eyebrow { color: var(--muted); opacity: 1; }
+.store .store-search:focus-within { outline: 2px solid var(--ink-primary); outline-offset: 2px; }
+.store .chip { min-height: 2.25rem; max-width: 100%; overflow-wrap: anywhere; }
+.store .empty, .store .active-filter { overflow-wrap: anywhere; }
+.store .empty .linklike { display: block; color: var(--ink-primary); text-decoration-color: currentColor; margin-top: 0.6rem; }
+
+.store .store-card {
+  cursor: default;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto;
+  row-gap: 0.65rem;
+  overflow-wrap: anywhere;
+}
+.store .store-card:hover { transform: none; box-shadow: none; }
+.store-card h2 { line-height: 1.3; }
+.store-card .book-meta .by { margin-bottom: 0; }
+.store-details, .store-footer { grid-column: 1 / -1; }
+.store-details summary { font: 600 0.9rem var(--sans); cursor: pointer; color: var(--ink-primary); padding-block: 0.35rem; }
+.store-details p { margin: 0.4rem 0 0; }
+.store-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--rule);
+}
+.store-footer .store-actions, .store-footer .feedback { margin: 0; }
+.store-footer > :is(.bar, p) { flex-basis: 100%; }
+.store-footer .btn { min-height: 2.5rem; }
+.store .store-footer .btn:disabled { background: var(--paper); color: var(--ink-2); opacity: 1; border-color: var(--control-rule); }
+.store-card .feedback.no { color: var(--no); }
+
+@media (max-width: 440px) {
+  .store .store-card { grid-template-columns: 5rem minmax(0, 1fr); gap: 0.55rem 0.8rem; padding: 0.8rem; }
+  .store .chip { padding-inline: 0.55rem; }
+  .store .store-actions, .store .store-actions .btn { width: 100%; }
+}

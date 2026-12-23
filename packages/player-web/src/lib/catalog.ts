@@ -15,7 +15,9 @@ let last: CatalogEntry[] | null = null;
 export const cachedCatalog = () => last;
 export async function fetchCatalog(): Promise<CatalogEntry[]> {
   const r = await fetch('/catalog.json');
+  if (!r.ok) throw new Error('Could not load the course catalog.');
   const list: CatalogEntry[] = await r.json();
+  if (!Array.isArray(list)) throw new Error('Invalid course catalog.');
   if (!last) list.forEach((e) => { const img = new Image(); img.decoding = 'async'; img.src = e.cover; }); // warm the covers
   last = list;
   return list;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { account, claimAnonymous, oauth, requestLink, setDisplayName, signOut, useAccount, verifyLink } from './lib/account.ts';
 import { downloadReceipt, refresh, reloadCache } from './lib/entitlements.ts';
 import { syncProgress } from './lib/sync.ts';
@@ -36,18 +36,36 @@ export function AccountBar() {
   };
   const restore = async () => { setBusy(true); try { const r = await claimAnonymous(); await refresh(); setMsg(r.claimed ? `Restored ${r.claimed} purchase${r.claimed === 1 ? '' : 's'} made on this device.` : 'Nothing left to restore on this device.'); } catch (e: any) { setMsg(e.message); } finally { setBusy(false); } };
   const out = () => { signOut(); reloadCache(); setOpen(false); };
-  // Escape (and the Android back button, which sends one) closes the panel.
-  useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [open]);
+  const root = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        root.current?.querySelector('button')?.focus();
+      }
+    };
+    const dismissOnNavigation = () => setOpen(false);
+    addEventListener('keydown', escape);
+    addEventListener('pointerdown', dismiss);
+    addEventListener('hashchange', dismissOnNavigation);
+    return () => {
+      removeEventListener('keydown', escape);
+      removeEventListener('pointerdown', dismiss);
+      removeEventListener('hashchange', dismissOnNavigation);
+    };
+  }, [open]);
 
   if (!acct) return (
-    <span className="acct">
-      <button className="btn small" onClick={() => setOpen(!open)}>Sign in</button>
+    <span ref={root} className="acct">
+      <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}>Sign in</button>
       {open && (
         <div className="acct-pop">
           <p className="dim small">Sign in to carry your courses and your progress to your other devices. Anything already downloaded here keeps working either way.</p>
           <div className="row"><button className="btn small" disabled={busy} onClick={() => tapProvider('apple')}>Continue with Apple</button><button className="btn small" disabled={busy} onClick={() => tapProvider('google')}>Continue with Google</button></div>
           <div className="or">or</div>
-          <div className="row"><input className="input" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /><button className="btn primary small" disabled={busy || !email.includes('@')} onClick={start}>Email me a link</button></div>
+          <div className="row"><input className="input" type="email" aria-label="Email address" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /><button className="btn primary small" disabled={busy || !email.includes('@')} onClick={start}>Email me a link</button></div>
           {pending && <div className="row"><input className="input" value={pending} onChange={(e) => setPending(e.target.value)} aria-label="Sign-in token" /><button className="btn primary small" onClick={verify} disabled={busy}>Sign in</button></div>}
           {msg && <p className="small">{msg}</p>}
         </div>
@@ -56,8 +74,8 @@ export function AccountBar() {
   );
 
   return (
-    <span className="acct">
-      <button className="btn small" onClick={() => setOpen(!open)}>{acct.account.email ?? acct.account.id}</button>
+    <span ref={root} className="acct">
+      <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}>{acct.account.email ?? acct.account.id}</button>
       {open && (
         <div className="acct-pop">
           <p className="small">Signed in as <strong>{acct.account.email ?? acct.account.id}</strong>. Your library and progress follow you.</p>

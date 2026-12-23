@@ -60,7 +60,16 @@ function report(root: string) {
 }
 
 /** Injected into the player: polls for a change token and reloads. Nothing ships with this. */
-const RELOAD = `<script>
+const RELOAD = `<style>
+.callout-warning, .widget-placeholder { overflow-wrap:anywhere; }
+#__preview_problems {
+  position:sticky; bottom:0; z-index:5; color:var(--no); background:var(--no-bg);
+  border-top:1px solid currentColor; padding:.45rem 1rem; font:14px/1.5 var(--sans);
+}
+#__preview_problems summary { font-weight:600; cursor:pointer; }
+#__preview_problems div { font:13px/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; max-height:28vh; overflow:auto; }
+@media (max-width:700px) { #__preview_problems { bottom:calc(3.1rem + var(--inset-bottom)); } }
+</style><script>
 // Previews must always show the files on disk: no offline cache, and drop any left from an earlier session.
 window.__TOME_PREVIEW__ = true;
 navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()));
@@ -72,9 +81,19 @@ navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then((rs) 
       const { stamp, problems } = await r.json();
       if (last !== null && stamp !== last) location.reload();
       last = stamp;
-      const el = document.getElementById('__preview_problems') ?? Object.assign(document.createElement('div'), { id: '__preview_problems' });
-      el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;font:13px/1.5 ui-monospace,monospace;background:#7f1d1d;color:#fff;padding:.5rem .8rem;white-space:pre-wrap;max-height:40vh;overflow:auto';
-      if (problems.length) { el.textContent = problems.join('\\n'); document.body.appendChild(el); } else el.remove();
+      const panel = document.getElementById('__preview_problems');
+      if (!problems.length) panel?.remove();
+      else if (!panel) {
+        const el = document.createElement('details');
+        el.id = '__preview_problems';
+        el.open = true;
+        const summary = document.createElement('summary');
+        summary.textContent = problems.length + (problems.length === 1 ? ' preview problem' : ' preview problems');
+        const messages = document.createElement('div');
+        messages.textContent = problems.join('\\n');
+        el.append(summary, messages);
+        document.body.append(el);
+      }
     } catch { /* server restarting */ }
     await new Promise((r) => setTimeout(r, 700));
   }

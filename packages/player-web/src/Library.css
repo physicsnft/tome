@@ -1,0 +1,42 @@
+/* Only the installed-course library. The store shares the outer layout. */
+.collection .book { grid-template-columns: 5.2rem minmax(0, 1fr); row-gap: 0; }
+.collection .book h2 { line-height: 1.3; }
+.collection .card-open { max-width: 100%; overflow-wrap: anywhere; }
+.collection .book .badges { pointer-events: none; }
+.collection .book .owned { font-family: var(--sans); }
+.collection .book .owned .linklike {
+  display: block;
+  margin: 0.25rem 0 0;
+  min-height: 2rem;
+  color: var(--ink-2);
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.18em;
+}
+.collection .book .owned .linklike:hover { color: var(--ink-primary); }
+.collection .book .badge { max-width: 100%; overflow-wrap: anywhere; }
+.collection .import-banner .dim { color: inherit; }
+.collection .import-banner .btn, .collection .add-file .btn, .collection .update-notice .btn {
+  min-height: 2.25rem;
+  padding: 0.5rem 0.8rem;
+}
+.collection .add-file .btn { display: inline-flex; align-items: center; }
+.collection .add-file .dim, .collection .book .dim, .collection .book .eyebrow,
+.collection .elsewhere .dim, .collection .devshelf .eyebrow { color: var(--ink-2); }
+
+/* Reclaim the space below the cover for progress, updates and actions. */
+@media (max-width: 480px) {
+  .collection .shelf { grid-template-columns: minmax(0, 1fr); }
+  .collection .book { grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: 0.75rem; padding: 0.85rem; }
+  .collection .book > img { grid-column: 1; width: 100%; }
+  .collection .book.is-openable > img { grid-row: 1 / span 3; }
+  .collection .book-meta { display: contents; }
+  .collection .book-meta > * { grid-column: 1 / -1; min-width: 0; }
+  .collection .book-meta > :is(.eyebrow, h2, p:not(.feedback)) { grid-column: 2; }
+  .collection .book-meta > .bar { margin-top: 0.6rem; }
+  .collection .book-meta > .badges { margin: 0.5rem 0 0; }
+  .collection .book-meta > .badge { justify-self: start; }
+  .collection .book-meta > .owned .linklike { min-height: 2.5rem; }
+  .collection .elsewhere .book > img { grid-row: 1 / span 2; }
+  .collection .elsewhere .book .btn { margin-top: 0.8rem; }
+  .collection .import-banner .btn, .collection .add-file .btn, .collection .update-notice .btn { min-height: 2.5rem; }
+}

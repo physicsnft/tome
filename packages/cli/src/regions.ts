@@ -32,72 +32,127 @@ export function regionsCommand(imagePath: string, assetPath: string | undefined,
 }
 
 const page = (asset: string) => `<!doctype html>
-<html><head><meta charset="utf-8"><title>Tome — regions</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tome — regions</title>
 <style>
- :root { --ink:#1b2030; --rule:#e3e6ec; --primary:#2b4acb; }
- body { margin:0; font:15px/1.5 -apple-system,system-ui,sans-serif; color:var(--ink); background:#f7f8fa; }
- header { padding:.7rem 1rem; background:#fff; border-bottom:1px solid var(--rule); display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; }
- button { font:inherit; padding:.3rem .7rem; border:1px solid var(--rule); background:#fff; border-radius:6px; cursor:pointer; }
- button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
- main { display:grid; grid-template-columns:minmax(0,1fr) minmax(22rem,26rem); gap:1rem; padding:1rem; align-items:start; }
- main > div:last-child { min-width:0; }
- .stage { position:relative; background:#fff; border:1px solid var(--rule); border-radius:8px; }
- .stage img { width:100%; display:block; border-radius:8px; }
- svg { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; }
- .shape { fill:rgba(43,74,203,.18); stroke:var(--primary); stroke-width:.4; }
- .shape.sel { fill:rgba(194,65,12,.22); stroke:#c2410c; }
- textarea { width:100%; height:32rem; font:13px/1.5 ui-monospace,monospace; border:1px solid var(--rule); border-radius:8px; padding:.6rem; }
- ul { list-style:none; padding:0; margin:.4rem 0; } li { display:flex; gap:.4rem; align-items:center; padding:.15rem 0; }
- li input { flex:1; min-width:0; font:inherit; padding:.2rem .4rem; border:1px solid var(--rule); border-radius:4px; }
- .hint { color:#6b7280; font-size:.85rem; }
+ :root { color-scheme: light; --paper:#f7f8fa; --panel:#fff; --ink:#1b2030; --muted:#525b70; --rule:#828ba0; --primary:#2b4acb; --on-primary:#fff; }
+ @media (prefers-color-scheme: dark) {
+   :root { color-scheme:dark; --paper:#12151d; --panel:#1a1e29; --ink:#e6e8ef; --muted:#b9bfcd; --rule:#707e98; --primary:#8fa6ff; --on-primary:#0f1320; }
+ }
+ * { box-sizing:border-box; }
+ body { margin:0; font:16px/1.5 system-ui,sans-serif; color:var(--ink); background:var(--paper); }
+ header, .actions, .tools { display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; }
+ header { padding:.7rem 1rem; background:var(--panel); justify-content:space-between; }
+ button, input, textarea { font:inherit; color:inherit; border:1px solid var(--rule); background:var(--panel); border-radius:7px; }
+ button { padding:.3rem .7rem; cursor:pointer; min-height:2.6rem; font-weight:550; }
+ button.on, #copy { background:var(--primary); color:var(--on-primary); border-color:var(--primary); }
+ button:disabled { opacity:.65; cursor:default; }
+ :focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+ main { display:grid; grid-template-columns:minmax(0,1fr) minmax(22rem,26rem); gap:1.2rem; padding:1rem; align-items:start; }
+ main > section { min-width:0; }
+ .stage { position:relative; background:#fff; border-radius:8px; overflow:hidden; }
+ .stage img { width:100%; display:block; }
+ svg { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none; }
+ .shape { fill:rgba(43,74,203,.18); stroke:#1638ba; stroke-width:2; vector-effect:non-scaling-stroke; }
+ .shape.sel { fill:rgba(194,65,12,.22); stroke:#af380c; }
+ textarea { display:block; width:100%; height:clamp(16rem,50vh,32rem); font:14px/1.5 ui-monospace,monospace; padding:.6rem; resize:vertical; }
+ ul { list-style:none; padding:0; margin:.4rem 0 1rem; }
+ li { display:flex; gap:.4rem; align-items:center; padding:.2rem 0; }
+ li input { flex:1; min-width:0; padding:.3rem .4rem; }
+ li button { min-width:2.6rem; }
+ .hint { color:var(--muted); font-size:.9rem; margin:.55rem 0; }
+ #hint { min-height:1.5em; }
+ label, h2 { display:block; font-size:1rem; font-weight:650; margin:0 0 .4rem; }
+ @media (max-width: 760px) {
+   header, main { padding:.7rem; }
+   main { grid-template-columns:minmax(0,1fr); }
+   button { padding:.3rem .55rem; font-size:.93rem; }
+   textarea { font-size:16px; height:18rem; }
+ }
 </style></head><body>
 <header>
   <strong>Regions</strong>
-  <button id="t-circle" class="on">Circle</button><button id="t-rect">Rect</button><button id="t-polygon">Polygon</button>
-  <span class="hint" id="hint">Click to place a circle, then drag to size it.</span>
-  <span style="margin-left:auto"></span>
-  <button id="undo">Undo</button><button id="copy">Copy YAML</button>
+  <div class="actions"><button id="undo">Undo</button><button id="copy">Copy YAML</button></div>
 </header>
 <main>
-  <div class="stage"><img src="/image" alt=""><svg id="ov" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
-  <div>
+  <section>
+    <div class="tools" role="group" aria-label="Region shape">
+      <button id="t-circle" class="on" aria-pressed="true">Circle</button><button id="t-rect" aria-pressed="false">Rect</button><button id="t-polygon" aria-pressed="false">Polygon</button>
+    </div>
+    <p class="hint" id="hint">Drag from the centre to size a circle.</p>
+    <div class="stage"><img src="/image" alt="Image to annotate"><svg id="ov" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+    <button id="finish" hidden>Finish polygon</button>
+  </section>
+  <section>
+    <h2>Region IDs and labels</h2>
     <ul id="list"></ul>
+    <label for="yaml">Hotspot YAML</label>
     <textarea id="yaml" readonly></textarea>
     <p class="hint">Coordinates are percentages of the image box, so they survive any resize.</p>
-  </div>
+  </section>
 </main>
 <script>
-const asset = ${JSON.stringify(asset)};
-let tool = 'circle', regions = [], draft = null, sel = -1;
+const asset = ${JSON.stringify(asset).replaceAll('<', '\\u003c')};
+let tool = 'circle', regions = [], draft = null, origin = null, sel = -1;
 const ov = document.getElementById('ov'), list = document.getElementById('list'), yaml = document.getElementById('yaml');
-const hints = { circle:'Click to place a circle, then drag to size it.', rect:'Drag a rectangle.', polygon:'Click each corner; double-click or Enter to close.' };
+const finish = document.getElementById('finish'), undo = document.getElementById('undo'), copy = document.getElementById('copy');
+const hints = { circle:'Drag from the centre to size a circle.', rect:'Drag between opposite corners.', polygon:'Tap at least three corners, then finish the polygon.' };
 for (const t of ['circle','rect','polygon']) document.getElementById('t-'+t).onclick = () => {
   tool = t; draft = null;
-  for (const x of ['circle','rect','polygon']) document.getElementById('t-'+x).classList.toggle('on', x===t);
+  for (const x of ['circle','rect','polygon']) {
+    const button = document.getElementById('t-'+x);
+    button.classList.toggle('on', x===t);
+    button.setAttribute('aria-pressed', String(x===t));
+  }
   document.getElementById('hint').textContent = hints[t]; render();
 };
-const pos = (e) => { const r = ov.getBoundingClientRect(); return [ +(100*(e.clientX-r.left)/r.width).toFixed(1), +(100*(e.clientY-r.top)/r.height).toFixed(1) ]; };
 const round = (n) => +n.toFixed(1);
+const percent = (n) => Math.min(100, Math.max(0, round(100*n)));
+const pos = (e) => {
+  const r = ov.getBoundingClientRect();
+  return [percent((e.clientX-r.left)/r.width), percent((e.clientY-r.top)/r.height)];
+};
 ov.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary || e.button !== 0) return;
   const [x,y] = pos(e);
-  if (tool === 'polygon') { draft = draft ?? { shape:'polygon', at:[] }; draft.at.push(x,y); render(); return; }
+  if (tool === 'polygon') {
+    draft = draft ?? { shape:'polygon', at:[] };
+    const a = draft.at;
+    if (a.at(-2) !== x || a.at(-1) !== y) a.push(x,y);
+    render(); return;
+  }
+  origin = [x,y];
   draft = tool === 'circle' ? { shape:'circle', at:[x,y,1] } : { shape:'rect', at:[x,y,0,0] };
   ov.setPointerCapture(e.pointerId); render();
 });
 ov.addEventListener('pointermove', (e) => {
-  if (!draft || tool === 'polygon') return;
-  const [x,y] = pos(e);
-  if (draft.shape === 'circle') draft.at[2] = round(Math.hypot(x-draft.at[0], y-draft.at[1]));
-  else { draft.at[2] = round(Math.abs(x-draft.at[0])); draft.at[3] = round(Math.abs(y-draft.at[1])); draft.at[0] = round(Math.min(x,draft.at[0])); draft.at[1] = round(Math.min(y,draft.at[1])); }
-  render();
+  if (!e.isPrimary || !draft || tool === 'polygon') return;
+  const [x,y] = pos(e), [x0,y0] = origin;
+  if (draft.shape === 'circle') draft.at[2] = Math.max(.1, round(Math.hypot(x-x0, y-y0)));
+  else draft.at = [Math.min(x,x0), Math.min(y,y0), round(Math.abs(x-x0)), round(Math.abs(y-y0))];
+  drawOverlay();
 });
-ov.addEventListener('pointerup', () => { if (!draft || tool === 'polygon') return; commit(); });
-ov.addEventListener('dblclick', () => { if (tool === 'polygon' && draft && draft.at.length >= 6) commit(); });
-addEventListener('keydown', (e) => { if (e.key === 'Enter' && tool === 'polygon' && draft && draft.at.length >= 6) commit(); if (e.key === 'Escape') { draft = null; render(); } });
-document.getElementById('undo').onclick = () => { draft ? draft = null : regions.pop(); render(); };
-document.getElementById('copy').onclick = async () => { await navigator.clipboard.writeText(yaml.value); };
+ov.addEventListener('pointerup', (e) => {
+  if (!e.isPrimary || !draft || tool === 'polygon') return;
+  if (draft.shape === 'rect' && (!draft.at[2] || !draft.at[3])) { draft = null; render(); return; }
+  commit();
+});
+ov.addEventListener('pointercancel', (e) => { if (e.isPrimary) { draft = null; render(); } });
+function finishPolygon() { if (tool === 'polygon' && draft && draft.at.length >= 6) commit(); }
+ov.addEventListener('dblclick', finishPolygon);
+finish.onclick = finishPolygon;
+addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target === document.body) finishPolygon();
+  if (e.key === 'Escape') { draft = null; render(); }
+});
+undo.onclick = () => { draft ? draft = null : regions.pop(); render(); };
+copy.onclick = async () => {
+  try { await navigator.clipboard.writeText(yaml.value); copy.textContent = 'Copied'; }
+  catch { yaml.select(); copy.textContent = 'Select and copy'; }
+};
 function commit() {
-  const n = regions.length + 1;
+  let n = regions.length + 1;
+  while (regions.some(r => r.id === 'region-'+n)) n++;
   regions.push({ id:'region-'+n, label:'Region '+n, ...draft });
   draft = null; render();
 }
@@ -110,24 +165,62 @@ function shapeEl(r, i) {
 }
 // Overlay and list are redrawn separately: rebuilding the list while a name field has focus would
 // destroy the input the author is typing into.
-function drawOverlay() { ov.innerHTML = regions.map(shapeEl).join('') + (draft ? shapeEl(draft, -2) : ''); }
+function drawOverlay() {
+  ov.innerHTML = regions.map(shapeEl).join('') + (draft ? shapeEl(draft, -2) : '');
+  if (draft?.shape === 'polygon') {
+    for (let i=0; i<draft.at.length; i+=2) {
+      const marker = document.createElementNS(ov.namespaceURI, 'circle');
+      marker.setAttribute('cx', draft.at[i]);
+      marker.setAttribute('cy', draft.at[i+1]);
+      marker.setAttribute('r', '.75');
+      marker.setAttribute('class', 'shape sel');
+      ov.appendChild(marker);
+    }
+  }
+}
 function render() {
   drawOverlay();
-  list.innerHTML = regions.map((r,i) => \`<li><span>\${r.shape[0].toUpperCase()}</span><input data-i="\${i}" data-k="id" value="\${r.id}"><input data-i="\${i}" data-k="label" value="\${r.label}"><button data-del="\${i}">✕</button></li>\`).join('');
-  list.querySelectorAll('input').forEach((el) => {
-    el.oninput = () => { regions[+el.dataset.i][el.dataset.k] = el.value; writeYaml(); };
-    el.onfocus = () => { sel = +el.dataset.i; drawOverlay(); };
-    el.onblur = () => { sel = -1; drawOverlay(); };
+  finish.hidden = tool !== 'polygon';
+  finish.disabled = !draft || draft.at.length < 6;
+  undo.disabled = !regions.length && !draft;
+  copy.disabled = !regions.length || !!draft;
+  list.replaceChildren();
+  if (!regions.length) {
+    const empty = document.createElement('li');
+    empty.className = 'hint';
+    empty.textContent = 'Draw a region on the image to add a label.';
+    list.append(empty);
+  }
+  regions.forEach((r, i) => {
+    const li = document.createElement('li');
+    li.textContent = r.shape[0].toUpperCase();
+    for (const key of ['id','label']) {
+      const input = document.createElement('input');
+      input.dataset.i = i;
+      input.dataset.k = key;
+      input.value = r[key];
+      input.setAttribute('aria-label', 'Region '+(i+1)+' '+key);
+      input.oninput = () => { r[key] = input.value; writeYaml(); };
+      input.onfocus = () => { sel = i; drawOverlay(); };
+      input.onblur = () => { sel = -1; drawOverlay(); };
+      li.append(input);
+    }
+    const del = document.createElement('button');
+    del.dataset.del = i;
+    del.textContent = '✕';
+    del.setAttribute('aria-label','Delete region '+(i+1));
+    del.onclick = () => { regions.splice(i,1); render(); };
+    li.append(del); list.append(li);
   });
-  list.querySelectorAll('button[data-del]').forEach((el) => el.onclick = () => { regions.splice(+el.dataset.del,1); render(); });
   writeYaml();
 }
 function writeYaml() {
-  const lines = ['image: ' + asset, 'alt: DESCRIBE THE WHOLE IMAGE HERE', 'prompt: |', '  Your question here.', 'regions:'];
+  copy.textContent = 'Copy YAML';
+  const lines = ['image: ' + JSON.stringify(asset), 'alt: DESCRIBE THE WHOLE IMAGE HERE', 'prompt: |', '  Your question here.', 'regions:'];
   for (const r of regions) {
-    lines.push('  - id: ' + r.id, '    label: ' + JSON.stringify(r.label), '    shape: ' + r.shape, '    at: [' + r.at.join(', ') + ']');
+    lines.push('  - id: ' + JSON.stringify(r.id), '    label: ' + JSON.stringify(r.label), '    shape: ' + r.shape, '    at: [' + r.at.join(', ') + ']');
   }
-  lines.push('answer:', '  kind: click', '  accept: [' + (regions[0]?.id ?? 'region-1') + ']');
+  lines.push('answer:', '  kind: click', '  accept: [' + JSON.stringify(regions[0]?.id ?? 'region-1') + ']');
   yaml.value = lines.join('\\n');
 }
 render();
