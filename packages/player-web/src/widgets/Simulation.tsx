@@ -1,3 +1,4 @@
+import { parseDecimal } from '@tome/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { expr } from '@tome/core';
 import { Md } from '../render/Inline.tsx';
@@ -89,7 +90,7 @@ export function Simulation({ def, courseId }: WidgetProps<Def>) {
   const fail = () => { setResult(false); setAttempts(attempts + 1); st.save({ attempts: attempts + 1 }); };
   const check = () => {
     const a = def.answer!;
-    if (a.kind === 'numeric') { const v = Number(text.replace(',', '.')); Number.isFinite(v) && Math.abs(v - a.answer) <= (a.tolerance ?? 0) ? succeed() : fail(); return; }
+    if (a.kind === 'numeric') { const v = parseDecimal(text); v !== null && Math.abs(v - a.answer) <= (a.tolerance ?? 0) ? succeed() : fail(); return; }
     const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
     a.accept.some((x) => norm(x) === norm(text)) ? succeed() : fail();
   };

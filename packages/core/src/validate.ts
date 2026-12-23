@@ -3,6 +3,7 @@ import addFormats from 'ajv-formats';
 import widgetSchema from './widget.schema.json' with { type: 'json' };
 import manifestSchema from './manifest.schema.json' with { type: 'json' };
 import { check as checkExpr } from './expr.ts';
+import { checkTableCell, parseFillBlank, type TableCell } from './answers.ts';
 import type { Manifest, WidgetDef } from './types.ts';
 
 const ajv = new Ajv2020({ allErrors: true, strict: false, discriminator: true });
@@ -15,7 +16,7 @@ const branchValidator = (def: string) => {
   if (!v) { v = ajv.compile({ $defs: (widgetSchema as any).$defs, $ref: `#/$defs/${def}` }); branchValidators.set(def, v); }
   return v;
 };
-const vManifest = ajv.compile(manifestSchema);
+const vManifest = ajv.compile<Manifest>(manifestSchema);
 
 /** Advisory checks: real problems, but not reasons to refuse a build. */
 export function widgetWarnings(w: any): string[] {
@@ -58,8 +59,8 @@ const TYPE_DEF: Record<string, string> = { 'multiple-choice': 'multipleChoice', 
 
 /** Schema + expression checks for one widget. Returns human-readable messages. */
 export function validateWidget(w: WidgetDef): string[] {
-  const msgs: string[] = [...reservedNames(w), ...reservedFields(w)];
-  if (msgs.length && reservedFields(w).length) return msgs; // schema errors would only repeat it
+  const msgs = reservedFields(w);
+  if (msgs.length) return msgs; // schema errors would only repeat it
   if (RESERVED[w.type]) return [RESERVED[w.type]];
   if (!vWidget(w)) {
     const def = TYPE_DEF[w.type];
@@ -75,8 +76,50 @@ export function validateWidget(w: WidgetDef): string[] {
       if (!seen.has(msg)) { seen.add(msg); msgs.push(msg); }
     }
     if (!msgs.length) msgs.push('does not match schema');
+    return msgs; // Semantic checks below rely on valid arrays, objects and field types.
   }
-  msgs.push(...checkExpressions(w));
+  if (w.type === 'multiple-choice' && !w.multiple && Array.isArray(w.options) && w.options.filter((o) => o.correct).length > 1) {
+    msgs.push('Several options are correct. Set `multiple: true` or mark only one option as correct.');
+  } else if (w.type === 'fill-blank' && typeof w.text === 'string') {
+    msgs.push(...parseFillBlank(w.text).problems);
+  } else if (w.type === 'table-input') {
+    const cells = w.cells as TableCell[][];
+    const width = (w.columns as string[]).length;
+    const options = w.options as string[] | undefined;
+    if (Array.isArray(w.rows) && w.rows.length !== cells.length) msgs.push('Provide one row label in `rows` for each row in `cells`.');
+    if (w.mode === 'choose' && !options) msgs.push('Provide `options` for `mode: choose`.');
+    let blanks = 0;
+    cells.forEach((row, r) => {
+      if (row.length !== width) msgs.push(`Row ${r + 1} has ${row.length} cells for ${width} columns.`);
+      row.forEach((cell, c) => {
+        if (!cell || typeof cell === 'string') return;
+        blanks++;
+        const where = `Row ${r + 1}, column ${c + 1}`;
+        if (!String(cell.answer).trim()) msgs.push(`${where} needs a non-empty answer.`);
+        else if (w.mode === 'choose' && options && !options.some((o) => checkTableCell(cell, o))) {
+          msgs.push(`${where}: none of the options is a correct answer.`);
+        }
+      });
+    });
+    if (!blanks) msgs.push('Include at least one editable cell with an `answer`.');
+  } else if (w.type === 'free-text') {
+    if (typeof w.maxLength === 'number' && typeof w.minLength === 'number' && w.minLength > w.maxLength) {
+      msgs.push('`minLength` cannot exceed `maxLength`.');
+    }
+    if (w.grading === 'pattern' && typeof w.pattern === 'string') {
+      try { new RegExp(w.pattern); } catch { msgs.push('Invalid regular expression in `pattern`.'); }
+    }
+  } else if (w.type === 'flashcards' && w.spaced) {
+    // Match the front representation used for the player's review schedule (cardKey).
+    const seen = new Map<string, number>();
+    (w.cards as { front: unknown }[]).forEach(({ front }, i) => {
+      const key = typeof front === 'string' ? front : JSON.stringify(front);
+      const previous = seen.get(key);
+      if (previous !== undefined) msgs.push(`Cards ${previous + 1} and ${i + 1} share a front. Use distinct fronts for spaced review.`);
+      else seen.set(key, i);
+    });
+  }
+  msgs.push(...reservedNames(w), ...checkExpressions(w));
   return msgs;
 }
 
@@ -106,7 +149,11 @@ function checkExpressions(w: any): string[] {
 }
 
 export function validateManifest(m: unknown): string[] {
-  if (vManifest(m)) return [];
+  if (vManifest(m)) {
+    const paths = manifestLessons(m);
+    if (new Set(paths).size !== paths.length) return ['A lesson appears more than once in the course contents.'];
+    return [];
+  }
   return (vManifest.errors ?? []).map((e) => `${e.instancePath || '/'} ${e.message}`);
 }
 

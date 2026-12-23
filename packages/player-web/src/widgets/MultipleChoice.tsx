@@ -8,10 +8,10 @@ import type { WidgetProps } from './index.tsx';
 interface Def { id: string; prompt: string; audio?: MediaDef; options: { text: string; audio?: MediaDef; correct?: boolean; explanation?: string }[]; multiple?: boolean; shuffle?: boolean; explanation?: string; hint?: string; solutionAfterAttempts?: number }
 
 export function MultipleChoice({ def, courseId, assetUrl }: WidgetProps<Def>) {
-  const [attempt, setAttempt] = useState(0);
   const [showSol, setShowSol] = useState(false);
-  const st = useWidgetState<{ picked: number[]; checked: boolean }>(courseId, def.id);
-  const [picked, setPicked] = useState<number[]>(st.data?.picked ?? []);
+  const st = useWidgetState<{ picked: number[]; checked: boolean; attempts?: number }>(courseId, def.id);
+  const [attempt, setAttempt] = useState(st.data?.attempts ?? 0);
+  const [picked, setPicked] = useState<number[]>(st.data?.picked.filter((i) => def.options[i]) ?? []);
   const [checked, setChecked] = useState(st.data?.checked ?? false);
   const order = useMemo(() => {
     const idx = def.options.map((_, i) => i);
@@ -36,7 +36,7 @@ export function MultipleChoice({ def, courseId, assetUrl }: WidgetProps<Def>) {
   const whyNot = wrongPicked.length ? optionWhy(wrongPicked) : undefined;
 
   const toggle = (i: number) => { if (st.complete) return; setChecked(false); setPicked(def.multiple ? (picked.includes(i) ? picked.filter((p) => p !== i) : [...picked, i]) : [i]); };
-  const submit = () => { setChecked(true); if (!isCorrect) setAttempt((a) => a + 1); st.save({ picked, checked: true }, isCorrect); };
+  const submit = () => { setChecked(true); if (!isCorrect) setAttempt((a) => a + 1); st.save({ picked, checked: true, attempts: attempt + (isCorrect ? 0 : 1) }, isCorrect); };
 
   return (
     <Frame kind={def.multiple ? 'Choose all that apply' : 'Choose one'} complete={st.complete} audio={def.audio} assetUrl={assetUrl} attemptKey={attempt}>

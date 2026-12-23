@@ -12,11 +12,10 @@
  * tome check-docs <file.md…>     — validate every example in the documentation
  * Shares the parser and the verifier with the web player, so the two cannot disagree.
  */
-import { readFileSync, readdirSync, statSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { createHash } from 'node:crypto';
-import { execSync } from 'node:child_process';
-import { parseLesson, validateManifest, manifestLessons, walk, widgetAssets, widgetUses, widgetWarnings, copiedExampleWarnings, checkListening, bodyAssets, generateKeyPair, unpackBundle, packBundle, signBundle, verifyBundle, verifyAuthorSignature, type Manifest, type Problem } from '@tome/core';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { sourceManifest, manifestName } from './source.ts';
+import { isGraded, lessonSegments, parseLesson, validateManifest, manifestLessons, walk, widgetAssets, widgetUses, widgetWarnings, copiedExampleWarnings, checkListening, bodyAssets, generateKeyPair, unpackBundle, packBundle, signBundle, verifyBundle, verifyAuthorSignature, type Manifest, type Problem } from '@tome/core';
 
 // `--out <dir>` is accepted as a flag as well as positionally; without this it silently became a
 // directory called "--out".
@@ -108,17 +107,21 @@ if (cmd === 'verify') {
 const { findCourseRoot } = await import('./courseroot.ts');
 const root = findCourseRoot(dirArg);
 
-const files = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : [p]; });
 const problems: (Problem & { file: string })[] = [];
 const err = (file: string, message: string, line?: number) => problems.push({ level: 'error', message, file, line });
 const warn = (file: string, message: string) => problems.push({ level: 'warning', message, file });
 
-const mPath = existsSync(join(root, 'manifest.json.in')) ? 'manifest.json.in' : 'manifest.json';
-const manifest: Manifest = JSON.parse(readFileSync(join(root, mPath), 'utf8'));
-const all = files(root).map((p) => relative(root, p).replaceAll('\\', '/')).filter((p) => !['manifest.json', 'manifest.json.in', 'signature.json'].includes(p));
-manifest.contentHashes = Object.fromEntries(all.sort().map((p) => [p, 'sha256:' + createHash('sha256').update(readFileSync(join(root, p))).digest('hex')]));
+let manifest: Manifest;
+try { manifest = sourceManifest(root); }
+catch (e) { console.error((e as Error).message); process.exit(1); }
+const all = Object.keys(manifest.contentHashes);
+const included = new Set(all);
 manifest.formatVersion = manifest.formatVersion ?? '1.0.0-rc.1'; // the author declares the target; the schema decides if it is one we know
-for (const m of validateManifest(manifest)) err('manifest.json', m);
+const issues = validateManifest(manifest);
+if (issues.length) {
+  for (const message of issues) console.error(`ERROR  ${manifestName(root)}  ${message}`);
+  process.exit(1);
+}
 // A purchased copy carries its buyer (§3.4). In a source folder that means someone is republishing a bought copy.
 if (manifest.issuedTo) err('manifest.json', `"issuedTo" is added by the store to each purchased copy and must not be in a course's source. This folder looks like an unpacked copy from order ${manifest.issuedTo.order}.`);
 for (const p of all) if (!/^[A-Za-z0-9._/-]+$/.test(p)) err(p, 'Path contains characters outside [A-Za-z0-9._/-]');
@@ -134,14 +137,16 @@ const uses = new Set<string>();
 const credited = new Set((manifest.credits ?? []).map((c) => c.asset));
 const displayed = new Map<string, boolean>(); // path -> credited inline by a figure
 for (const l of lessons) {
-  if (!existsSync(join(root, l))) { err(l, 'Lesson listed in manifest does not exist'); continue; }
+  if (!included.has(l)) { err(l, 'Lesson listed in manifest does not exist'); continue; }
   const parsed = parseLesson(l, readFileSync(join(root, l), 'utf8'));
   parsed.problems.forEach((p) => problems.push({ ...p, file: l }));
   widgetCount += parsed.widgets.length;
+  // Asset and teaching checks assume schema-valid widget bodies.
+  if (parsed.problems.some((p) => p.level === 'error')) continue;
   for (const w of parsed.widgets) {
     if (widgetIds.has(w.id)) err(l, `Duplicate widget id '${w.id}' (also in ${widgetIds.get(w.id)})`); widgetIds.set(w.id, l);
     const a = widgetAssets(w);
-    for (const p of [...a.audio, ...a.images]) if (!existsSync(join(root, p))) err(l, `Widget '${w.id}': missing asset ${p}`);
+    for (const p of [...a.audio, ...a.images]) if (!included.has(p)) err(l, `Widget '${w.id}': missing asset ${p}`);
     for (const p of a.untranscribed) warn(l, `Widget '${w.id}': audio ${p} has no transcript`);
     for (const m of widgetWarnings(w)) warn(l, `Widget '${w.id}': ${m}`);
     for (const p of [...a.audio, ...a.images]) if (!displayed.has(p)) displayed.set(p, false);
@@ -151,20 +156,19 @@ for (const l of lessons) {
   for (const c of copiedExampleWarnings(parsed.tree, parsed.widgets)) warn(l, `Widget '${c.id}': ${c.message}`);
   const lg = checkListening(parsed.tree, parsed.widgets);
   for (const m of lg.problems) (m.endsWith('(warning)') ? warn : err)(l, m.replace(' (warning)', ''));
-  for (const a of lg.audio) { uses.add('audio'); if (!existsSync(join(root, a))) err(l, `:::listening: missing asset ${a}`); }
-  if (!parsed.widgets.length) warn(l, 'Lesson has no widgets');
-  let checkpoints = 0;
+  for (const a of lg.audio) { uses.add('audio'); if (!included.has(a)) err(l, `:::listening: missing asset ${a}`); }
+  const ungated = lessonSegments(parsed).at(-1)!.map((i) => parsed.widgets[i])
+    .filter((w) => w.required ?? isGraded(w)).map((w) => w.id);
   walk(parsed.tree, (n: any) => {
-    if (n.type === 'containerDirective' && n.name === 'checkpoint') checkpoints++;
-    if (n.type === 'image' && n.url.startsWith('assets/') && !existsSync(join(root, n.url))) err(l, `Missing asset ${n.url}`, n.position?.start.line);
-    if (n.type === 'containerDirective' && n.attributes?.src && !existsSync(join(root, n.attributes.src))) err(l, `Missing asset ${n.attributes.src}`, n.position?.start.line);
+    if (n.type === 'image' && n.url.startsWith('assets/') && !included.has(n.url)) err(l, `Missing asset ${n.url}`, n.position?.start.line);
+    if (n.type === 'containerDirective' && n.attributes?.src && !included.has(n.attributes.src)) err(l, `Missing asset ${n.attributes.src}`, n.position?.start.line);
     if (n.type === 'link' && n.url.startsWith('lesson:') && !lessonIds.has(n.url.slice(7).split('#')[0])) err(l, `Broken lesson link ${n.url}`, n.position?.start.line);
   });
-  if (!checkpoints) warn(l, 'Lesson has no checkpoint; it can never be marked complete');
+  if (ungated.length) warn(l, `No checkpoint follows ${ungated.join(', ')}. Add a checkpoint below these exercises to count them toward lesson completion.`);
 }
 for (const p of all) if (p.startsWith('lessons/') && !lessons.includes(p)) warn(p, 'Lesson file not referenced in manifest');
-if (!existsSync(join(root, manifest.cover))) err('manifest.json', `Cover image ${manifest.cover} missing`);
-for (const c of manifest.credits ?? []) if (!existsSync(join(root, c.asset))) err('manifest.json', `credits: no such asset ${c.asset}`);
+if (!included.has(manifest.cover)) err('manifest.json', `Cover image ${manifest.cover} missing`);
+for (const c of manifest.credits ?? []) if (!included.has(c.asset)) err('manifest.json', `credits: no such asset ${c.asset}`);
 if (!manifest.assetsByAuthor) {
   const missing = [...displayed].filter(([p, inline]) => !inline && !credited.has(p)).map(([p]) => p);
   for (const p of missing.slice(0, 10)) err('manifest.json', `Asset ${p} has no credit. Add a credits entry, a figure credit, or set assetsByAuthor: true (§3.3)`);

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { checkBlank, parseFillBlank } from '@tome/core';
 import { Md } from '../render/Inline.tsx';
 import { useWidgetState } from '../lib/progress.ts';
 import { Frame, Feedback } from './common.tsx';
@@ -6,35 +7,22 @@ import type { WidgetProps } from './index.tsx';
 
 import type { MediaDef } from './Media.tsx';
 interface Def { id: string; explanation?: string; prompt?: string; audio?: MediaDef; text: string; caseSensitive?: boolean; hint?: string; solutionAfterAttempts?: number }
-type Blank = { numeric: false; answers: string[] } | { numeric: true; value: number; tol: number };
-
-function parseBlank(body: string): Blank {
-  if (body.startsWith('=')) { const [v, t] = body.slice(1).split('~'); return { numeric: true, value: parseFloat(v), tol: t ? parseFloat(t) : 0 }; }
-  return { numeric: false, answers: body.split('|') };
-}
 
 export function FillBlank({ def, courseId, assetUrl }: WidgetProps<Def>) {
-  const [attempt, setAttempt] = useState(0);
-  const st = useWidgetState<{ values: string[] }>(courseId, def.id);
-  const parts = def.text.split(/(\{\{[^{}]+\}\})/);
-  const blanks = parts.filter((p) => p.startsWith('{{')).map((p) => parseBlank(p.slice(2, -2)));
+  const st = useWidgetState<{ values: string[]; attempts?: number }>(courseId, def.id);
+  const [attempt, setAttempt] = useState(st.data?.attempts ?? 0);
+  const { blanks, tokenised, problems } = parseFillBlank(def.text);
   const [values, setValues] = useState<string[]>(st.data?.values ?? blanks.map(() => ''));
-  const [checked, setChecked] = useState(st.complete);
+  const [checked, setChecked] = useState(st.complete || !!st.data?.attempts);
   const [showSol, setShowSol] = useState(false);
 
-  const judge = (b: Blank, v: string) => {
-    const s = v.trim();
-    if (b.numeric) { const n = parseFloat(s.replace(',', '.')); return Number.isFinite(n) && Math.abs(n - b.value) <= b.tol + 1e-9; }
-    return b.answers.some((a) => (def.caseSensitive ? a === s : a.toLowerCase() === s.toLowerCase()));
-  };
-  const results = blanks.map((b, i) => judge(b, values[i] ?? ''));
+  if (problems.length) return <div className="widget widget-placeholder">{problems.join(' ')}</div>;
+  const results = blanks.map((b, i) => checkBlank(b, values[i] ?? '', def.caseSensitive));
   const allOk = results.every(Boolean);
-  const submit = () => { setChecked(true); if (!allOk) setAttempt((a) => a + 1); st.save({ values }, allOk); };
+  const submit = () => { setChecked(true); if (!allOk) setAttempt((a) => a + 1); st.save({ values, attempts: attempt + (allOk ? 0 : 1) }, allOk); };
 
   // Blanks become invisible tokens, the whole text is parsed as inline Markdown, then the tokens are swapped for inputs —
   // so *emphasis {{can}} span* a blank.
-  let bi = 0;
-  const tokenised = parts.map((p) => (p.startsWith('{{') ? `\u2063${bi++}\u2063` : p)).join('');
   const inputs = blanks.map((_, k) => <input key={k} className={`input blank ${checked ? (results[k] ? 'right' : 'wrong') : ''}`} value={values[k] ?? ''} size={Math.max(3, (values[k] ?? '').length + 1)} disabled={st.complete}
     onChange={(e) => { const v = [...values]; v[k] = e.target.value; setValues(v); setChecked(false); }} aria-label={`Blank ${k + 1}`} />);
   return (

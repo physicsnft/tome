@@ -66,7 +66,7 @@ assets/images/       images, referenced as assets/images/…
 assets/audio/        audio
 ```
 
-`manifest.json.in` is your file — the only manifest you ever write or edit. `tome build` reads it and writes `manifest.json` into the bundle, adding a hash of every file. You will never see `manifest.json` in your own directory, and you should never create one: if a tool asks for it, you are pointed at the wrong directory or at a built bundle rather than a course.
+`manifest.json.in` is your file — the only manifest you ever write or edit. `tome build` reads it and writes `manifest.json` into the bundle, adding a hash of each bundled file. You will never see `manifest.json` in your own directory, and you should never create one: if a tool asks for it, you are pointed at the wrong directory or at a built bundle rather than a course.
 
 **Run `tome validate .` constantly.** It is instant, and it catches far more than typos: broken links, missing assets, duplicate widget ids, an image you forgot to credit, a widget field that does not exist.
 
@@ -410,7 +410,7 @@ You can add and subtract vectors. Next: what multiplying one by a number does.
 :::
 ```
 
-A checkpoint blocks progress until every exercise above it is complete. Use one per section. A lesson with no checkpoint can be scrolled past without doing anything, which is sometimes what you want for a purely explanatory lesson.
+A lesson counts as complete when the learner reaches the end and passes every checkpoint. Each checkpoint requires the exercises marked as required above it. Put a checkpoint after the last exercise you want to count. For a reading lesson, omit checkpoints and Tome will record completion when the learner reaches the end.
 
 ---
 
@@ -458,7 +458,9 @@ tome sign dist/*.course ~/tome-key.json
 tome verify dist/*.course trusted-keys.json
 ```
 
-`build` validates, hashes every file, and writes a `.course` bundle — a zip you can email. **Always use `tome build` rather than zipping the folder yourself**: a bundle needs `manifest.json` at its root, and zipping the folder puts everything one level down inside a wrapper directory. `sign` adds an Ed25519 signature over the manifest, which (because the manifest contains every file's hash) signs the whole bundle. A player will refuse a bundle whose contents no longer match its signature.
+Keep your signing key outside the course folder. Build and preview use Markdown lessons under `lessons/` and files under `assets/`, `widgets/` and `i18n/`. They skip hidden files, symbolic links, previous `.course` builds and project notes at the root. Keep private notes outside the published folders.
+
+`build` validates, hashes each included file, and writes a `.course` bundle — a zip you can email. **Always use `tome build` rather than zipping the folder yourself**: a bundle needs `manifest.json` at its root, and zipping the folder puts everything one level down inside a wrapper directory. `sign` adds an Ed25519 signature over the manifest, which (because the manifest contains every file's hash) signs the whole bundle. A player will refuse a bundle whose contents no longer match its signature.
 
 <!-- not-on-site -->
 **Do you need to sign?** Not for the store: send an **unsigned bundle** — `tome build` output, no `sign` step — and the platform signs it after review.

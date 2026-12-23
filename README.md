@@ -7,6 +7,8 @@ pictures and sounds. It opens offline, on any device, for as long as you like, a
 - **About it:** [tome.courses](https://tome.courses)
 - **Write a course:** the [authoring guide](https://tome.courses/authors/guide/) and the [format specification](https://tome.courses/authors/format/)
 
+Try [The Print Room](examples/examples.tome.print-room-1.0.0.course), a five-lesson practice course about ratios and scale. Add the file from the library, or [open the editable lessons and teaching notes](examples/print-room/README.md).
+
 ## What is in this repository
 
 ```

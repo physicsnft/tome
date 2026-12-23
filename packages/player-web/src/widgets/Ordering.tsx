@@ -8,15 +8,15 @@ import type { WidgetProps } from './index.tsx';
 interface Def { id: string; explanation?: string; prompt: string; audio?: MediaDef; items: ItemDef[]; hint?: string; solutionAfterAttempts?: number }
 
 export function Ordering({ def, courseId, assetUrl }: WidgetProps<Def>) {
-  const st = useWidgetState<{ order: number[] }>(courseId, def.id);
+  const st = useWidgetState<{ order: number[]; attempts?: number }>(courseId, def.id);
+  const [attempt, setAttempt] = useState(st.data?.attempts ?? 0);
   const shuffled = useMemo(() => { const o = def.items.map((_, i) => i); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o.every((v, i) => v === i) ? o.reverse() : o; }, [def]);
   const [order, setOrder] = useState<number[]>(st.data?.order ?? shuffled);
-  const [checked, setChecked] = useState(st.complete);
-  const [attempt, setAttempt] = useState(0);
+  const [checked, setChecked] = useState(st.complete || attempt > 0);
   const [showSol, setShowSol] = useState(false);
   const ok = order.every((v, i) => v === i);
   const move = (i: number, d: number) => { const j = i + d; if (j < 0 || j >= order.length) return; const o = [...order]; [o[i], o[j]] = [o[j], o[i]]; setOrder(o); setChecked(false); };
-  const submit = () => { setChecked(true); if (!ok) setAttempt((a) => a + 1); st.save({ order }, ok); };
+  const submit = () => { setChecked(true); if (!ok) setAttempt((a) => a + 1); st.save({ order, attempts: attempt + (ok ? 0 : 1) }, ok); };
   return (
     <Frame kind="Put in order" complete={st.complete} audio={def.audio} assetUrl={assetUrl} attemptKey={attempt}>
       <div className="prompt"><Md src={def.prompt} block /></div>

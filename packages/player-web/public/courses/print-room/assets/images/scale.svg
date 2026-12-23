@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 410" width="640" height="410">
+  <title>A double-size print covers four tiles</title>
+  <rect width="640" height="410" rx="14" fill="#ffebc6"/>
+  <defs>
+    <g id="print">
+      <rect width="120" height="160" fill="#183338"/>
+      <circle cx="60" cy="70" r="42" fill="#fc5033"/>
+      <path d="M0 65l60 60 60-60v95H0Z" fill="#008779"/>
+    </g>
+  </defs>
+  <use href="#print" x="85" y="194"/>
+  <use href="#print" transform="translate(330 34) scale(2)"/>
+  <path d="M330 194h240M450 34v320" stroke="#ffebc6" stroke-width="4" stroke-dasharray="9 6"/>
+  <g font-family="sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#183338">
+    <text x="145" y="390">9 × 12 cm</text><text x="450" y="390">18 × 24 cm</text>
+  </g>
+</svg>

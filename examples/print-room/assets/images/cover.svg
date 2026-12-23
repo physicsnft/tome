@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <title>The Print Room</title>
+  <rect width="600" height="800" fill="#ffebc6"/>
+  <g fill="#183338" font-family="sans-serif" font-weight="900">
+    <text x="34" y="58" font-size="21" letter-spacing="4">STUDIO MATHS</text>
+    <text x="560" text-anchor="end" y="58" font-size="21">3 : 2</text>
+    <text x="28" y="171" font-size="114" letter-spacing="-6" textLength="533" lengthAdjust="spacingAndGlyphs">THE PRINT</text>
+    <text x="23" y="329" font-size="194" letter-spacing="-8" textLength="538" lengthAdjust="spacingAndGlyphs">ROOM</text>
+    <path d="M37 78H562V84H37Z"/>
+  </g>
+  <circle cx="304" cy="532" r="172" fill="#fc5033"/>
+  <path fill="#008779" d="M37 745V451l244 244L562 414V745Z"/>
+  <path fill="#183338" d="M37 746V641l99-99 145 145 142-142 139 139v62Z"/>
+  <g fill="none" stroke="#ffebc6" stroke-width="6">
+    <path d="M37 671l99-99 145 145 142-142 139 139M37 701l99-99 145 145 142-142 139 139M37 731l99-99 114 114m62 0 111-111 111 111"/>
+  </g>
+  <path stroke="#183338" stroke-width="3" d="M37 360v38m-19-19h38m506-19v38m-19-19h38M37 756v36m-18-18h36m507-18v36m-18-18h36"/>
+</svg>

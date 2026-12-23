@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { isGraded, walk, type ParsedLesson } from '@tome/core';
+import { pendingExercise, courseProgress, isRequired, lessonDone, visitId } from './lib/completion.ts';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { lessonSegments, type ParsedLesson } from '@tome/core';
 import { listDevCourses, loadDevCourse, loadInstalledCourse, type LoadedCourse } from './lib/course.ts';
 import { listInstalled, originOf, uninstall, type Installed } from './lib/store.ts';
 import { fetchCatalog, isNewer, type CatalogEntry } from './lib/catalog.ts';
@@ -29,7 +30,7 @@ import type { IssuedTo } from '@tome/core';
 type Route = { view: 'library' } | { view: 'store' } | { view: 'course'; dir: string; lesson?: string };
 
 function useRoute(): [Route, (r: Route) => void] {
-  const parse = (): Route => { const [, dir, lesson] = location.hash.split('/'); return dir === 'store' ? { view: 'store' } : dir ? { view: 'course', dir, lesson } : { view: 'library' }; };
+  const parse = (): Route => { const [, dir, lesson] = location.hash.slice(1).split('#')[0].split('/'); return dir === 'store' ? { view: 'store' } : dir ? { view: 'course', dir, lesson } : { view: 'library' }; };
   const [r, setR] = useState<Route>(parse);
   useEffect(() => { const f = () => setR(parse()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   return [r, (n) => { location.hash = n.view === 'library' ? '' : n.view === 'store' ? '/store' : `/${n.dir}${n.lesson ? '/' + n.lesson : ''}`; }];
@@ -53,7 +54,7 @@ export default function App() {
           {!freePreview && <AccountBar />}
         </nav>
       </header>
-      {route.view === 'library' ? <Library go={go} /> : route.view === 'store' ? <Store go={go} /> : <CourseView dir={route.dir} lessonId={route.lesson} go={go} />}
+      {route.view === 'library' ? <Library go={go} /> : route.view === 'store' ? <Store go={go} /> : <CourseView key={route.dir} dir={route.dir} lessonId={route.lesson} go={go} />}
       {/* On a phone the two destinations move to a bar under the thumb; the top bar keeps the title and account. */}
       <nav className="tabbar" aria-label="Main">
         <a href="#" className={route.view === 'store' ? '' : 'on'} aria-current={route.view !== 'store' ? 'page' : undefined} onClick={(e) => { e.preventDefault(); go({ view: 'library' }); }}><TabIcon kind="library" />Library</a>
@@ -74,14 +75,29 @@ function TabIcon({ kind }: { kind: 'library' | 'store' }) {
 }
 
 /** "Got a .course file from someone?" — the file picker, and the result of opening one from another app. */
-function ImportBanners({ go, onInstalled }: { go: (r: Route) => void; onInstalled: () => void }) {
+function ImportBanners({ go, onInstalled, installed }: { installed: Installed[]; go: (r: Route) => void; onInstalled: () => void }) {
   const [results, setResults] = useState<ImportResult[]>([]);
-  useEffect(() => onImport((r) => { setResults((rs) => [...rs.filter((x) => x.name !== r.name), r]); if (r.ok) onInstalled(); }), []);
+  const latest = useRef<HTMLDivElement>(null);
+  useEffect(() => onImport((r) => {
+    setResults((rs) => [...rs.filter((x) => x.name !== r.name && !(x.ok && r.ok && x.rec.courseId === r.rec.courseId)), r]);
+    if (r.ok) onInstalled();
+  }), []);
+  useEffect(() => {
+    latest.current?.scrollIntoView({ block: 'center' });
+    latest.current?.focus({ preventScroll: true });
+  }, [results]);
+  // Once a library refresh completes, drop success messages for removed copies.
+  useEffect(() => {
+    setResults((rs) => {
+      const current = rs.filter((r) => !r.ok || installed.some((rec) => rec.courseId === r.rec.courseId));
+      return current.length === rs.length ? rs : current;
+    });
+  }, [installed]);
   const dismiss = (r: ImportResult) => setResults((rs) => rs.filter((x) => x !== r));
   return (
     <>
       {results.map((r, i) => r.ok ? (
-        <div key={i} className="import-banner ok" role="status">
+        <div key={i} ref={i === results.length - 1 ? latest : undefined} tabIndex={-1} className="import-banner ok" role="status">
           <span>Added <strong>{r.rec.manifest.title}</strong> to your library{originOf(r.rec) === 'store' ? '' : ', marked as not from the Tome store'}.
             {statusOf(r.rec.manifest) === 'other' && <> This copy was bought {r.rec.manifest.issuedTo!.name ? `by ${r.rec.manifest.issuedTo!.name}` : 'by another account'}, so the first lesson is open as a preview. To read the rest, get your own copy in the store.</>}</span>
           <span className="row">
@@ -91,7 +107,7 @@ function ImportBanners({ go, onInstalled }: { go: (r: Route) => void; onInstalle
         </div>
       ) : r.consent ? (
         // From outside the store: not an error, a question. Courses that authors share directly land here.
-        <div key={i} className="import-banner ask" role="alert">
+        <div key={i} ref={i === results.length - 1 ? latest : undefined} tabIndex={-1} className="import-banner ask" role="alert">
           <span><strong>{r.name}</strong> is a course from outside the Tome store. {r.error}</span>
           <span className="dim small">Authors share their own courses like this. Open it if you know who sent it.</span>
           <span className="row">
@@ -100,7 +116,7 @@ function ImportBanners({ go, onInstalled }: { go: (r: Route) => void; onInstalle
           </span>
         </div>
       ) : (
-        <div key={i} className="import-banner no" role="alert">
+        <div key={i} ref={i === results.length - 1 ? latest : undefined} tabIndex={-1} className="import-banner no" role="alert">
           <span><strong>{r.name}</strong> was not added. {r.error}</span>
           <span className="row"><button className="btn small ghost" onClick={() => dismiss(r)}>Dismiss</button></span>
         </div>
@@ -128,21 +144,33 @@ function Library({ go }: { go: (r: Route) => void }) {
   const prog = useProgress();
   const ents = useEntitlements();
 
+  const request = useRef(0);
+  useEffect(() => () => { request.current++; }, []);
+  useEffect(() => () => courses?.forEach((course) => course.release?.()), [courses]);
   const refresh2 = async () => {
+    const current = ++request.current;
     const recs = await listInstalled();
-    setInstalled(recs);
     const own = await Promise.all(recs.map((r) => loadInstalledCourse(r.courseId).catch(() => null)));
-    const devDirs = await listDevCourses();
+    const showDev = !isNative && (import.meta.env.DEV || (window as any).__TOME_PREVIEW__);
+    const devDirs = showDev ? await listDevCourses() : [];
     const devCourses = (await Promise.all(devDirs.map((d) => loadDevCourse(d).catch(() => null)))).filter(Boolean) as LoadedCourse[];
+    if (current !== request.current) {
+      own.forEach((course) => course?.release?.());
+      return;
+    }
+    setInstalled(recs);
     setDev(devCourses.filter((d) => !recs.some((r) => r.courseId === d.manifest.id)));
     setCourses(own.filter(Boolean) as LoadedCourse[]);
     fetchCatalog().then(setCatalog).catch(() => setCatalog([]));
   };
   useEffect(() => { refresh2(); }, [ents.length]);
 
-  const remove = async (c: LoadedCourse) => {
-    if (!confirm(`Remove “${c.manifest.title}” from this device? You keep the course — your progress stays, and you can download it again any time.`)) return;
-    c.release?.(); await uninstall(c.manifest.id); refresh2();
+  const remove = async (rec: Installed) => {
+    const title = typeof rec.manifest?.title === 'string' ? rec.manifest.title : rec.courseId;
+    const restore = originOf(rec) === 'store' ? 'You can download it again from the store.' : 'Keep the original .course file to add it again.';
+    if (!confirm(`Remove “${title}” from this device? Your progress stays here. ${restore}`)) return;
+    await uninstall(rec.courseId);
+    refresh2();
   };
 
   const refreshAll = refresh2;
@@ -157,11 +185,17 @@ function Library({ go }: { go: (r: Route) => void }) {
       {revoked.length > 0 && <p className="feedback no">{revoked.map((r) => `“${catalog.find((c) => c.courseId === r.courseId)?.title ?? r.courseId}” was refunded (${r.revokedReason}). It stays on this device until you remove it.`).join(' ')}</p>}
       <SignInNudge />
       <InstallTip hasCourses={courses.length > 0} />
-      <ImportBanners go={go} onInstalled={refresh2} />
-      {!courses.length && !elsewhere.length && <p className="empty">Nothing downloaded yet. <a href="#/store" onClick={(e) => { e.preventDefault(); go({ view: 'store' }); }}>Visit the store</a> to get your first course.</p>}
+      <ImportBanners go={go} onInstalled={refresh2} installed={installed} />
+      {installed.filter((rec) => !courses.some((c) => c.dir === rec.courseId)).map((rec) => (
+        <div key={rec.courseId} className="import-banner no" role="alert">
+          <span>Couldn’t read “{typeof rec.manifest?.title === 'string' ? rec.manifest.title : String(rec.courseId)}”. Try adding a fresh copy. Your progress is saved separately.</span>
+          <div className="row"><button className="btn small ghost" onClick={() => remove(rec)}>Remove from device</button></div>
+        </div>
+      ))}
+      {!installed.length && !elsewhere.length && <p className="empty">Nothing downloaded yet. <a href="#/store" onClick={(e) => { e.preventDefault(); go({ view: 'store' }); }}>Visit the store</a> to get your first course.</p>}
       {courses.length > 0 && <div className="shelf">
         {courses.map((c) => { const rec = installed.find((r) => r.courseId === c.manifest.id); const upd = rec && originOf(rec) === 'store' ? catalog.find((e) => e.courseId === rec.courseId && e.version && isNewer(e.version, rec.version)) : undefined;
-          return <Book key={c.dir} c={c} prog={prog} rec={rec} update={upd} onUpdated={refresh2} onOpen={() => go({ view: 'course', dir: c.dir })} onRemove={() => remove(c)} />; })}
+          return <Book key={c.dir} c={c} prog={prog} rec={rec} update={upd} onUpdated={refresh2} onOpen={(lesson) => go({ view: 'course', dir: c.dir, lesson })} onRemove={rec ? () => remove(rec) : undefined} />; })}
       </div>}
       {elsewhere.length > 0 && (
         <section className="elsewhere">
@@ -175,21 +209,21 @@ function Library({ go }: { go: (r: Route) => void }) {
       <AddCourseFile />
       {/* Unpacked courses in /public/courses are an authoring convenience (vite dev and `tome preview`), never shown
           on the published site, which serves that folder only for the store's cover images. */}
-      {dev.length > 0 && !isNative && (import.meta.env.DEV || (window as any).__TOME_PREVIEW__) && (
+      {dev.length > 0 && (
         <section className="devshelf">
           <h2 className="eyebrow">Developer mode — unpacked courses in /public/courses</h2>
-          <div className="shelf">{dev.map((c) => <Book key={c.dir} c={c} prog={prog} onOpen={() => go({ view: 'course', dir: c.dir })} />)}</div>
+          <div className="shelf">{dev.map((c) => <Book key={c.dir} c={c} prog={prog} onOpen={(lesson) => go({ view: 'course', dir: c.dir, lesson })} />)}</div>
         </section>
       )}
     </main>
   );
 }
 
-function Book({ c, prog, rec, update, onUpdated, onOpen, onRemove }: { c: LoadedCourse; prog: Record<string, any>; rec?: Installed; update?: CatalogEntry; onUpdated?: () => void; onOpen: () => void; onRemove?: () => void }) {
+function Book({ c, prog, rec, update, onUpdated, onOpen, onRemove }: { c: LoadedCourse; prog: Record<string, any>; rec?: Installed; update?: CatalogEntry; onUpdated?: () => void; onOpen: (lesson?: string) => void; onRemove?: () => void }) {
   const now = useNow();
   const status = useCopyStatus(c.manifest);
   const it = c.manifest.issuedTo;
-  const { done, total } = courseProgress(c, prog);
+  const { done, total, resume } = courseProgress(c, prog);
   return (
     // The whole card opens the course: the title carries the accessible name and its ::after covers the
     // card, so there is one focusable target rather than a cover button and a title button that do the same
@@ -197,12 +231,13 @@ function Book({ c, prog, rec, update, onUpdated, onOpen, onRemove }: { c: Loaded
     <div className="book is-openable">
       <img src={c.assetUrl(c.manifest.cover)} alt="" />
       <div className="book-meta">
-        <span className="eyebrow">{c.manifest.tags?.[0]} · {c.manifest.estimatedMinutes} min</span>
-        <h2><button className="linklike card-open" onClick={onOpen}>{c.manifest.title}</button></h2>
+        <span className="eyebrow">{[c.manifest.tags?.[0], c.manifest.estimatedMinutes && `${c.manifest.estimatedMinutes} min`].filter(Boolean).join(' · ')}</span>
+        <h2><button className="linklike card-open" onClick={() => onOpen(status === 'other' ? undefined : resume?.id)}>{c.manifest.title}</button></h2>
         <p>{c.manifest.subtitle}</p>
         {(c.manifest.uses?.length || c.manifest.bestOn?.length) ? <span className="badges">{c.manifest.uses?.map((u) => <span key={u} className="badge">{u}</span>)}{c.manifest.bestOn && <span className="badge amber">best on {c.manifest.bestOn.join(' / ')}</span>}</span> : null}
         <div className="bar"><span style={{ width: `${total ? (100 * done) / total : 0}%` }} /></div>
         <span className="dim small">{done} of {total} lessons complete</span>
+        {resume && status !== 'other' && <div className="resume small">Continue · {resume.frontMatter.title}</div>}
         {(() => { const n = dueCount(courseCards(c), prog, now); return n ? <span className="badge due">{n} card{n === 1 ? '' : 's'} to review</span> : null; })()}
         {update && onUpdated && <UpdateNotice entry={update} c={c} onDone={onUpdated} />}
         {status === 'other' && <span className="badge amber">Preview · bought by another account</span>}
@@ -213,49 +248,43 @@ function Book({ c, prog, rec, update, onUpdated, onOpen, onRemove }: { c: Loaded
   );
 }
 
-/** A lesson is complete when every required widget before each checkpoint is complete (§7.4). */
-function lessonSegments(lesson: ParsedLesson) {
-  const segments: number[][] = [[]];
-  walk(lesson.tree, (n: any) => {
-    if (n.type === 'paragraph' && n.children?.[0]?.type === 'text') { const m = /^@@widget:(\d+)@@$/.exec(n.children[0].value); if (m) segments[segments.length - 1].push(Number(m[1])); }
-    if (n.type === 'containerDirective' && n.name === 'checkpoint') segments.push([]);
-  });
-  return segments; // segments[i] = widgets before checkpoint i; last = trailing widgets
-}
-const isRequired = (w: any) => w.required ?? isGraded(w);
-function checkpointDone(lesson: ParsedLesson, courseId: string, prog: Record<string, any>, upTo: number) {
-  const segs = lessonSegments(lesson);
-  return segs.slice(0, upTo + 1).flat().every((i) => !isRequired(lesson.widgets[i]) || prog[`${courseId}:${lesson.widgets[i].id}`]?.complete);
-}
-function lessonDone(lesson: ParsedLesson, courseId: string, prog: Record<string, any>) {
-  const n = lessonSegments(lesson).length - 1;
-  return n > 0 && checkpointDone(lesson, courseId, prog, n - 1);
-}
-function courseProgress(c: LoadedCourse, prog: Record<string, any>) {
-  return { done: c.lessons.filter((l) => lessonDone(l, c.manifest.id, prog)).length, total: c.lessons.length };
-}
-
 function CourseView({ dir, lessonId, go }: { dir: string; lessonId?: string; go: (r: Route) => void }) {
   const [course, setCourse] = useState<LoadedCourse | null>(null);
+  const [failed, setFailed] = useState(false);
   const [tocOpen, setTocOpen] = useState(false); // phones only: the contents fold away above the lesson
   useEffect(() => {
+    let cancelled = false;
     let released: LoadedCourse | null = null;
-    (dir.includes('.') ? loadInstalledCourse(dir) : loadDevCourse(dir)).then((c) => { released = c; setCourse(c); }).catch(() => setCourse(null));
-    return () => released?.release?.();
+    (dir.includes('.') ? loadInstalledCourse(dir) : loadDevCourse(dir)).then((c) => {
+      if (cancelled) return c.release?.();
+      released = c;
+      setCourse(c);
+    }).catch(() => { if (!cancelled) setFailed(true); });
+    return () => { cancelled = true; released?.release?.(); };
   }, [dir]);
   const prog = useProgress();
   const cards = useMemo(() => (course ? courseCards(course) : []), [course]);
   const now = useNow();
   const status = useCopyStatus(course?.manifest);
+  if (failed || (course && !course.lessons.length)) return <main className="library">
+    <h1>Couldn’t open this course</h1>
+    <p>Check that the course is still on this device and contains at least one lesson.</p>
+    <button className="btn primary" onClick={() => go({ view: 'library' })}>Back to library</button>
+  </main>;
   if (!course) return <main className="library"><p className="dim">Opening course…</p></main>;
   // A course-wide review gathers due cards from every deck. Reserved route, unless a lesson is called that.
-  const reviewing = lessonId === 'review' && !course.lessons.some((l) => l.id === 'review');
+  const reviewId = course.lessons.some((l) => l.id === 'review') ? '@review' : 'review';
+  const reviewing = lessonId === reviewId;
+  const reset = progress.revision(course.manifest.id, '');
   // Only cards already met in a lesson take part in course review — including "practise all".
   const metCards = cards.filter((c) => prog[`${c.courseId}:${c.widgetId}#${c.key}`]);
   const started = metCards.length > 0;
+  const { done, total } = courseProgress(course, prog);
   const due = dueCount(cards, prog, now);
   const lesson = course.lessons.find((l) => l.id === lessonId) ?? course.lessons[0];
   const idx = course.lessons.indexOf(lesson);
+  const resume = idx === total - 1 && done < total
+    ? course.lessons.find((l) => l !== lesson && !lessonDone(l, course.manifest.id, prog)) : undefined;
   // Someone else's copy (§3.4): the first lesson is a preview; the rest, and review, wait for a copy of one's own.
   const locked = status === 'other';
   const lockedAt = (i: number) => locked && i >= previewLessons;
@@ -263,21 +292,21 @@ function CourseView({ dir, lessonId, go }: { dir: string; lessonId?: string; go:
   return (
     <div className="course">
       <nav className={`toc ${tocOpen ? 'open' : ''}`} aria-label="Course contents">
-        <div className="toc-title"><h2>{course.manifest.title}</h2><span className="dim small">{courseProgress(course, prog).done}/{course.lessons.length} complete</span></div>
+        <div className="toc-title"><h2>{course.manifest.title}</h2><span className="dim small">{done}/{total} complete</span></div>
         <button type="button" className="toc-toggle" aria-expanded={tocOpen} aria-controls="toc-body" onClick={() => setTocOpen(!tocOpen)}>
           <span className="toc-toggle-label"><span className="eyebrow">{course.manifest.title} · {reviewing ? 'review' : `${idx + 1} of ${course.lessons.length}`}</span>{reviewing ? 'Cards due today' : lesson.frontMatter.title}</span>
           <span className="toc-toggle-action">{tocOpen ? 'Close' : 'Contents'}{due > 0 && !tocOpen ? <span className="toc-due-dot" aria-label={`${due} cards due`} /> : null}</span>
         </button>
         <div id="toc-body" className="toc-body">
         {started && (
-          <a href={`#/${dir}/review`} className={`toc-review ${reviewing ? 'current' : ''} ${due ? 'has-due' : ''}`} onClick={(e) => { e.preventDefault(); open('review'); }}>
+          <a href={`#/${dir}/${reviewId}`} className={`toc-review ${reviewing ? 'current' : ''} ${due ? 'has-due' : ''}`} onClick={(e) => { e.preventDefault(); open(reviewId); }}>
             Review <span className="toc-review-count">{due ? `${due} due` : 'nothing due'}</span>
           </a>
         )}
         {course.manifest.structure.map((ch) => (
           <div key={ch.id} className="chapter">
             <div className="eyebrow">{ch.title}</div>
-            {ch.lessons.map((p) => { const l = course.lessons.find((x) => x.path === p)!; const done = lessonDone(l, course.manifest.id, prog); const shut = lockedAt(course.lessons.indexOf(l)); return <a key={p} href={`#/${dir}/${l.id}`} className={`toc-item ${l.id === lesson.id ? 'current' : ''} ${done ? 'done' : ''} ${shut ? 'locked' : ''}`} onClick={(e) => { e.preventDefault(); open(l.id); }}><span className="dot" />{l.frontMatter.title}{shut && <span className="lock" aria-label="not in this copy">🔒</span>}</a>; })}
+            {ch.lessons.map((p) => { const l = course.lessons.find((x) => x.path === p)!; const done = lessonDone(l, course.manifest.id, prog); const shut = lockedAt(course.lessons.indexOf(l)); return <a key={p} href={`#/${dir}/${l.id}`} className={`toc-item ${!reviewing && l.id === lesson.id ? 'current' : ''} ${done ? 'done' : ''} ${shut ? 'locked' : ''}`} onClick={(e) => { e.preventDefault(); open(l.id); }}><span className="dot" />{l.frontMatter.title}{shut && <span className="lock" aria-label="not in this copy">🔒</span>}</a>; })}
           </div>
         ))}
         <button className="btn ghost small" onClick={() => { if (confirm('Reset all progress in this course?')) progress.reset(course.manifest.id); }}>Reset progress</button>
@@ -289,10 +318,27 @@ function CourseView({ dir, lessonId, go }: { dir: string; lessonId?: string; go:
           <AssetUrlContext.Provider value={course.assetUrl}>
             <h1>Review</h1>
             <p className="dim">Cards from every deck in this course that are due today. Only cards you have already met in a lesson come back here.</p>
-            <ReviewSession cards={metCards} assetUrl={course.assetUrl} allowNew={false} emptyHint="Nothing is due — you are up to date." />
+            <ReviewSession key={reset} cards={metCards} assetUrl={course.assetUrl} allowNew={false} emptyHint="Nothing is due — you are up to date." />
           </AssetUrlContext.Provider>
         </main>
-      ) : <LessonView key={lesson.id} course={course} lesson={lesson} onNavigate={open} prev={course.lessons[idx - 1]} next={course.lessons[idx + 1]} licensedTo={status === 'mine' ? course.manifest.issuedTo : undefined} />}
+      ) : <LessonView key={`${lesson.id}:${reset}`} course={course} lesson={lesson} onNavigate={open} prev={course.lessons[idx - 1]} next={course.lessons[idx + 1]} licensedTo={status === 'mine' ? course.manifest.issuedTo : undefined}>
+        {!locked && done === total && (
+          <section className="course-finish" aria-label="Course complete">
+            <h2>Course complete</h2>
+            <p>You finished {total === 1 ? 'the lesson' : `all ${total} lessons`} in <strong>{course.manifest.title}</strong>.</p>
+            <div className="row">
+              <button className="btn primary" onClick={() => go({ view: 'library' })}>Back to library</button>
+              {started && <button className="btn" onClick={() => open(reviewId)}>{due ? `Review ${due} due` : 'Review cards'}</button>}
+            </div>
+          </section>
+        )}
+        {!locked && resume && lessonDone(lesson, course.manifest.id, prog) && (
+          <div className="course-finish">
+            <p>{done} of {total} lessons complete</p>
+            <button className="btn" onClick={() => open(resume.id)}>Continue · {resume.frontMatter.title}</button>
+          </div>
+        )}
+      </LessonView>}
     </div>
   );
 }
@@ -314,15 +360,59 @@ function LockedLesson({ title, course, owner, go }: { title: string; course: str
   );
 }
 
-function LessonView({ course, lesson, onNavigate, prev, next, licensedTo }: { course: LoadedCourse; lesson: ParsedLesson; onNavigate: (id: string, anchor?: string) => void; prev?: ParsedLesson; next?: ParsedLesson; licensedTo?: IssuedTo }) {
+function LessonView({ course, lesson, onNavigate, prev, next, licensedTo, children }: { children?: React.ReactNode; course: LoadedCourse; lesson: ParsedLesson; onNavigate: (id: string, anchor?: string) => void; prev?: ParsedLesson; next?: ParsedLesson; licensedTo?: IssuedTo }) {
   const prog = useProgress();
   const courseId = course.manifest.id;
-  useEffect(() => { if (!location.hash.includes('#', 1)) scrollTo({ top: 0 }); }, [lesson.id]);
+  useEffect(() => {
+    const anchor = location.hash.split('#')[2];
+    const target = anchor && document.getElementById(anchor);
+    if (target) target.scrollIntoView();
+    else scrollTo({ top: 0 });
+  }, [lesson.id]);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const id = visitId(lesson);
+    const reached = progress.get(courseId, id)?.complete ?? lessonDone(lesson, courseId, progress.snapshot());
+    progress.set(courseId, id, { complete: reached });
+    if (reached) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      const checkEnd = () => {
+        if (end.current && end.current.getBoundingClientRect().top <= innerHeight) {
+          progress.set(courseId, id, { complete: true });
+          removeEventListener('scroll', checkEnd);
+        }
+      };
+      addEventListener('scroll', checkEnd);
+      checkEnd();
+      return () => removeEventListener('scroll', checkEnd);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      progress.set(courseId, id, { complete: true });
+    });
+    observer.observe(end.current!);
+    return () => observer.disconnect();
+  }, [courseId, lesson]);
   const ctx: RenderCtx = useMemo(() => ({
     course, lesson,
     isComplete: (i) => !!prog[`${courseId}:${lesson.widgets[i].id}`]?.complete,
-    renderWidget: (i) => <Widget def={lesson.widgets[i]} courseId={courseId} courseDir={course.dir} assetUrl={course.assetUrl} />,
-    renderCheckpoint: (i, children) => { const ok = checkpointDone(lesson, courseId, prog, i); return <div className={`checkpoint ${ok ? 'passed' : ''}`}><span className="notch" /><div><span className="eyebrow">{ok ? 'Checkpoint passed' : 'Checkpoint — finish the exercises above to continue'}</span>{children}</div></div>; },
+    renderWidget: (i) => <Widget key={progress.revision(courseId, lesson.widgets[i].id)} def={lesson.widgets[i]} courseId={courseId} courseDir={course.dir} assetUrl={course.assetUrl} />,
+    renderCheckpoint: (i, children) => {
+      const pending = pendingExercise(lesson, courseId, prog, i);
+      return <div className={`checkpoint ${pending ? '' : 'passed'}`}>
+        <span className="notch" />
+        <div>
+          <span className="eyebrow">{pending ? 'Checkpoint' : 'Checkpoint passed'}</span>
+          {pending && <button className="linklike small" onClick={() => {
+            const slot = document.getElementById(`widget-${pending.id}`);
+            slot?.scrollIntoView({ block: 'center' });
+            slot?.focus({ preventScroll: true });
+          }}>Go to the first unfinished exercise ↑</button>}
+          {children}
+        </div>
+      </div>;
+    },
     onNavigate: (id, anchor) => { onNavigate(id); if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView(), 50); },
   }), [course, lesson, prog]);
   resetCounters();
@@ -345,10 +435,14 @@ function LessonView({ course, lesson, onNavigate, prev, next, licensedTo }: { co
         <div className="lesson-eyebrow eyebrow">{lesson.frontMatter.estimatedMinutes ? `${lesson.frontMatter.estimatedMinutes} min · ` : ''}{required.length ? `${doneCount}/${required.length} exercises` : 'reading'}</div>
         {errors.length > 0 && <aside className="callout callout-warning"><div className="callout-title">Validation problems in this lesson</div><ul>{errors.map((p, i) => <li key={i}>{p.line ? `line ${p.line}: ` : ''}{p.message}</li>)}</ul></aside>}
         {body}
+        <div ref={end} className="lesson-end eyebrow" role="status">
+          {lessonDone(lesson, courseId, prog) ? 'Lesson complete' : 'End of lesson'}
+        </div>
         <nav className="pager">
           {prev ? <button className="btn" onClick={() => onNavigate(prev.id)}>← {prev.frontMatter.title}</button> : <span />}
           {next && <button className="btn primary" onClick={() => onNavigate(next.id)}>{next.frontMatter.title} →</button>}
         </nav>
+        {children}
         <Credits credits={course.manifest.credits} assetsByAuthor={course.manifest.assetsByAuthor} authors={course.manifest.authors} />
         {licensedTo && <p className="licensed dim small">{licensedTo.name ? `This copy is licensed to ${licensedTo.name}` : 'This is your personal copy'} · order {licensedTo.order}. It is for your own use, on all your devices.</p>}
       </article>

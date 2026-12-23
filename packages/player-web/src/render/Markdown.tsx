@@ -26,9 +26,13 @@ let currentAssetUrl: ((p: string) => string) | null = null;
 export function withAssetUrl<T>(f: ((p: string) => string) | null, fn: () => T): T { const prev = currentAssetUrl; currentAssetUrl = f; try { return fn(); } finally { currentAssetUrl = prev; } }
 export function withSlots<T>(s: ReactNode[] | null, f: () => T): T { const prev = slots; slots = s; try { return f(); } finally { slots = prev; } }
 const SLOT = /\u2063(\d+)\u2063/;
-function textWithSlots(v: string): ReactNode {
-  if (!slots || !SLOT.test(v)) return v;
-  return v.split(/(\u2063\d+\u2063)/).map((part, i) => { const m = SLOT.exec(part); return m ? <Fragment key={i}>{slots![Number(m[1])]}</Fragment> : part; });
+function textWithSlots(v: string, render: (part: string) => ReactNode = (part) => part): ReactNode {
+  if (!slots || !SLOT.test(v)) return render(v);
+  return v.split(/(\u2063\d+\u2063)/).map((part, i) => {
+    if (!part) return null;
+    const m = SLOT.exec(part);
+    return <Fragment key={i}>{m ? slots![Number(m[1])] : render(part)}</Fragment>;
+  });
 }
 export function resetCounters() { checkpointCounter = 0; }
 
@@ -49,9 +53,9 @@ function renderNode(n: any, ctx: RenderCtx | null): ReactNode {
     case 'emphasis': return <em>{kids()}</em>;
     case 'strong': return <strong>{kids()}</strong>;
     case 'delete': return <del>{kids()}</del>;
-    case 'inlineCode': return <code>{n.value}</code>;
+    case 'inlineCode': return <code>{textWithSlots(n.value)}</code>;
     case 'code': return <Code code={n.value} lang={n.lang ?? undefined} />;
-    case 'inlineMath': return <Tex src={n.value} />;
+    case 'inlineMath': return textWithSlots(n.value, (src) => <Tex src={src} />);
     case 'math': return <Tex src={n.value} display />;
     case 'break': return <br />;
     case 'thematicBreak': return <hr />;
@@ -67,9 +71,10 @@ function renderNode(n: any, ctx: RenderCtx | null): ReactNode {
       const url: string = n.url;
       if (url.startsWith('lesson:') && ctx) {
         const [id, anchor] = url.slice(7).split('#');
-        return <a href={`#${url}`} onClick={(e) => { e.preventDefault(); ctx.onNavigate(id, anchor); }}>{kids()}</a>;
+        return <a href={`#/${ctx.course.dir}/${id}${anchor ? '#' + anchor : ''}`} onClick={(e) => { e.preventDefault(); ctx.onNavigate(id, anchor); }}>{kids()}</a>;
       }
-      if (url.startsWith('#')) return <a href={url}>{kids()}</a>;
+      if (url.startsWith('#')) return <a href={(typeof location === 'undefined' ? '' : location.hash.replace(/#([^#]*)#.*/, '#$1')) + url}
+        onClick={(e) => { e.preventDefault(); document.getElementById(url.slice(1))?.scrollIntoView(); }}>{kids()}</a>;
       return <a href={url} target="_blank" rel="noopener noreferrer">{kids()}</a>;
     }
     case 'image': {

@@ -1,0 +1,21 @@
+{
+  "formatVersion": "1.0.0-rc.9",
+  "id": "examples.tome.print-room",
+  "version": "1.0.0",
+  "title": "The Print Room",
+  "subtitle": "Ratios, scale and a poster commission",
+  "description": "Take a small sketch to a festival poster. Mix a two-colour ink, resize the artwork without distortion, estimate coverage and prepare a production ticket for a print run. All you need is multiplication and division.",
+  "language": "en",
+  "authors": [{ "name": "Tome" }],
+  "tags": ["math", "design"],
+  "level": "beginner",
+  "estimatedMinutes": 35,
+  "assetsByAuthor": true,
+  "cover": "assets/images/cover.svg",
+  "structure": [
+    { "id": "ink", "title": "Mix the ink", "lessons": ["lessons/01-parts.md", "lessons/02-batch.md"] },
+    { "id": "art", "title": "Resize the artwork", "lessons": ["lessons/03-scale.md", "lessons/04-area.md"] },
+    { "id": "press", "title": "Run the press", "lessons": ["lessons/05-night-market.md"] }
+  ],
+  "contentHashes": {}
+}

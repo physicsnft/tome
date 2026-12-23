@@ -452,7 +452,7 @@ pre.code .tok-number, pre.code .tok-bool, pre.code .tok-atom { color: var(--tok-
 .toc-review-count { font-weight: 500; font-size: 0.8rem; color: var(--muted); }
 .toc-review.has-due .toc-review-count { color: var(--accent); font-weight: 700; }
 .badge.due { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-rule); }
-.review-page { max-width: 46rem; }
+.review-page { display: block; width: 100%; max-width: 46rem; min-width: 0; margin-inline: auto; overflow-wrap: anywhere; }
 .book-meta .badge.due { display: table; margin-top: 0.4rem; }
 
 /* ── Adding a .course file ───────────────────────────────────────────────── */
@@ -561,3 +561,16 @@ pre.code .tok-number, pre.code .tok-bool, pre.code .tok-atom { color: var(--tok-
 .store-card .eyebrow { margin: 0 0 0.1rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .store-card .by .linklike, .active-filter .linklike { color: var(--ink-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; position: relative; z-index: 2; }
+
+.book-meta .resume { margin-top: 0.3rem; color: var(--ink-primary); font-family: var(--sans); font-weight: 600; }
+.lesson-end { margin-top: 2rem; }
+.lesson-end + .pager { margin-top: 0.6rem; }
+.checkpoint .linklike { display: block; color: var(--ink-primary); margin-top: 0.25rem; }
+.import-banner { overflow-wrap: anywhere; scroll-margin-block: 5rem; }
+.import-banner:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.book-meta { min-width: 0; overflow-wrap: anywhere; }
+
+.course-finish { margin: 1.5rem 0; padding: 1.2rem; background: var(--ok-bg); border-radius: var(--radius); }
+.course-finish h2 { color: var(--ok); margin: 0 0 0.4rem; font-size: 1.25rem; }
+.course-finish p { margin: 0 0 0.6rem; }
+.course-finish .btn { max-width: 100%; overflow-wrap: anywhere; }

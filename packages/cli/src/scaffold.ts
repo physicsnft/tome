@@ -156,7 +156,8 @@ A Tome course. Everything here is plain text and images; there is no build step 
 
     tome validate .            # check it — do this constantly
     tome build . --out dist    # produce a .course bundle
-    tome sign dist/*.course key.json   # sign it (tome keygen key.json first)
+    tome keygen ../tome-key.json   # once, outside your course folder
+    tome sign dist/*.course ../tome-key.json
 
 ## Layout
 

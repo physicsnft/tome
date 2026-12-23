@@ -106,13 +106,16 @@ export function parseLesson(path: string, src: string): ParsedLesson {
   const { text, widgets } = preprocess(src, problems);
   const tree = processor.parse(text) as Root;
 
-  let frontMatter: FrontMatter = { title: id };
+  let frontMatter: FrontMatter = { title: '' };
   const fm = tree.children[0];
   if (fm && fm.type === 'yaml') {
     try { frontMatter = { ...frontMatter, ...YAML.parse(fm.value) }; } catch (e) { problems.push({ level: 'error', message: `Front matter: ${(e as Error).message}${yamlHint(e as Error, fm.value.split('\n'))}` }); }
     tree.children.shift();
   } else problems.push({ level: 'error', message: 'Missing front matter (title is required)' });
-  if (!frontMatter.title) problems.push({ level: 'error', message: 'Front matter: title is required' });
+  if (typeof frontMatter.title !== 'string' || !frontMatter.title.trim()) {
+    if (fm?.type === 'yaml') problems.push({ level: 'error', message: 'Front matter: title must be non-empty text' });
+    frontMatter.title = id;
+  }
 
   // Forbidden constructs (§5.3)
   walk(tree, (n: any) => {
@@ -164,4 +167,21 @@ export function yamlHint(err: Error, body: string[]): string {
   if (/All mapping items must start at the same column|Unexpected scalar/.test(msg))
     return '\n         Check the indentation: every key in a block must start at the same column.';
   return '';
+}
+
+// The lesson tree is immutable. Reuse its sections across progress updates.
+const sections = new WeakMap<ParsedLesson, number[][]>();
+export function lessonSegments(lesson: ParsedLesson) {
+  const cached = sections.get(lesson);
+  if (cached) return cached;
+  const segments: number[][] = [[]];
+  walk(lesson.tree, (n: any) => {
+    if (n.type === 'paragraph' && n.children?.length === 1 && n.children[0].type === 'text') {
+      const match = /^@@widget:(\d+)@@$/.exec(n.children[0].value);
+      if (match && lesson.widgets[Number(match[1])]) segments[segments.length - 1].push(Number(match[1]));
+    }
+    if (n.type === 'containerDirective' && n.name === 'checkpoint') segments.push([]);
+  });
+  sections.set(lesson, segments);
+  return segments; // segments[i] = widgets before checkpoint i; last = trailing widgets
 }

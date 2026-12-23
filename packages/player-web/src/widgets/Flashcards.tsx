@@ -25,7 +25,7 @@ export function Flashcards({ def, courseId, assetUrl }: WidgetProps<Def>) {
     [ordered, courseId, def.id]);
 
   return (
-    <Frame kind={mode === 'review' ? `Flashcards · ${def.cards.length} cards` : def.spaced ? 'Flashcards · browsing' : `Flashcards · ${def.cards.length} cards`} graded={false}>
+    <Frame kind={mode === 'browse' && def.spaced ? 'Flashcards · browsing' : `Flashcards · ${def.cards.length} ${def.cards.length === 1 ? 'card' : 'cards'}`} graded={false}>
       {mode === 'review'
         ? <ReviewSession cards={cards} assetUrl={assetUrl} allowNew onBrowse={() => setMode('browse')} emptyHint="You have seen every card in this deck." />
         : <Browse cards={ordered} assetUrl={assetUrl} onReview={def.spaced ? () => setMode('review') : undefined} />}

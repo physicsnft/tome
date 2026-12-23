@@ -7,7 +7,7 @@ import { installBundle, InstallError, listInstalled, type Installed } from './st
 import { trustedKeys } from './download.ts';
 import { storageReady } from './storage.ts';
 import { readManifest, unpackBundle } from '@tome/core';
-import { fetchCatalog } from './catalog.ts';
+import { fetchCatalog, isNewer } from './catalog.ts';
 import { owns } from './entitlements.ts';
 
 export type ImportResult =
@@ -22,8 +22,8 @@ const publish = (r: ImportResult) => { waiting.push(r); dispatchEvent(new Event(
 
 export async function importCourse(bytes: Uint8Array, name: string, opts: { outsideStore?: boolean } = {}): Promise<ImportResult> {
   let result: ImportResult;
-  let id = '';
-  try { id = readManifest(unpackBundle(bytes)).id; } catch { /* unreadable: installBundle says so below */ }
+  let id = '', version = '';
+  try { ({ id, version } = readManifest(unpackBundle(bytes))); } catch { /* unreadable: installBundle says so below */ }
   try {
     await storageReady; // a file opened on a cold start can arrive before the app has picked its storage
     // A course from outside the store that reuses a store course's id is almost always a bought copy with its
@@ -39,10 +39,10 @@ export async function importCourse(bytes: Uint8Array, name: string, opts: { outs
   } catch (e) {
     const msg = e instanceof InstallError ? e.message : `Could not open this file (${(e as Error).message}).`;
     const consent = e instanceof InstallError ? e.needsConsent : undefined;
-    // Same id as a course already here from a different author key (or from none): say it would replace that one.
     const here = consent && id ? (await listInstalled().catch(() => [])).find((r) => r.courseId === id) : undefined;
-    const replaces = here && (here.origin !== consent!.origin || here.fingerprint !== consent!.fingerprint)
-      ? ` Opening it replaces “${here.manifest.title}” already in your library${here.fingerprint ? `, which came from key ${here.fingerprint}` : ''}.` : '';
+    const replaces = here
+      ? ` Opening v${version} replaces “${here.manifest.title}” v${here.version}${here.fingerprint ? ` (key ${here.fingerprint})` : ''}. ${isNewer(here.version, version) ? 'This file is older than your installed copy. ' : ''}Progress for unchanged exercises stays on this device.`
+      : '';
     result = { ok: false, error: msg + replaces, name, consent, bytes };
   }
   publish(result);
@@ -55,7 +55,10 @@ export function reportImportError(name: string, error: string) {
 }
 
 export async function importFile(file: File) {
-  return importCourse(new Uint8Array(await file.arrayBuffer()), file.name);
+  let bytes: Uint8Array;
+  try { bytes = new Uint8Array(await file.arrayBuffer()); }
+  catch { reportImportError(file.name, 'Tome could not read this file. Check that it is available on this device.'); return; }
+  return importCourse(bytes, file.name);
 }
 
 /** Receive import results, including any that arrived before this listener existed. */

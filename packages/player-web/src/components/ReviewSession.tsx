@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Item, type ItemDef } from '../widgets/Media.tsx';
 import { buildQueue, describeWait, nextDue, preview, schedule, type Grade } from '../lib/review.ts';
 import { readDeck, writeCard } from '../lib/deck.ts';
+import { useNow } from '../lib/useNow.ts';
 import { useProgress } from '../lib/progress.ts';
 
 export interface ReviewCard { courseId: string; widgetId: string; key: string; front: ItemDef; back: ItemDef }
@@ -35,7 +36,7 @@ export function ReviewSession({ cards, assetUrl, allowNew, onBrowse, emptyHint }
   };
   useEffect(() => { start(); }, [cards.map(id).join('|')]);
 
-  const nextAt = useMemo(() => nextDue(snapshotStates(), cards.map(id), now()), [store, cards]);
+  const clock = useNow();
 
   if (!session) return null;
   const card = session.queue[pos];
@@ -58,15 +59,21 @@ export function ReviewSession({ cards, assetUrl, allowNew, onBrowse, emptyHint }
   };
 
   if (!card) {
-    const wait = nextAt ? describeWait(nextAt - now()) : null;
+    const states = snapshotStates();
+    const nextAt = nextDue(states, cards.map(id), clock);
+    const wait = nextAt ? describeWait(nextAt - clock) : null;
+    const remaining = buildQueue(cards, id, states, clock, allowNew ? 20 : 0);
+    const more = remaining.due.length + remaining.fresh.length;
     return (
       <div className="review-done" role="status">
         {done > 0
           ? <p><strong>Done for now.</strong> You reviewed {done} card{done === 1 ? '' : 's'}{session.cram ? ' — as practice, without changing when they come back' : ''}.</p>
+          : more ? <p><strong>More cards are ready.</strong></p>
           : <p><strong>{emptyHint ?? 'Nothing to review right now.'}</strong></p>}
-        {wait && !session.cram && <p className="dim">The next card comes back {wait}.</p>}
+        {wait && !more && !session.cram && <p className="dim">The next card comes back {wait}.</p>}
         <div className="row">
-          {cards.length > 0 && <button className="btn" onClick={() => start(true)}>Practise all {cards.length} anyway</button>}
+          {more > 0 && <button className="btn primary" onClick={() => start()}>Study {more} more {more === 1 ? 'card' : 'cards'}</button>}
+          {cards.length > 0 && <button className="btn" onClick={() => start(true)}>{cards.length === 1 ? 'Practise this card' : `Practise all ${cards.length}`}</button>}
           {onBrowse && <button className="btn ghost" onClick={onBrowse}>Browse the cards</button>}
         </div>
       </div>

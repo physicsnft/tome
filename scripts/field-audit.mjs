@@ -22,7 +22,7 @@ for (const [def, file] of Object.entries(FILE)) {
 }
 // Shared attributes must be used by at least one widget (or, for `required`, by the app).
 const shared = { ...schema.common.properties, ...schema.graded.properties };
-const app = readFileSync('packages/player-web/src/App.tsx', 'utf8');
+const app = ['App.tsx', 'lib/completion.ts'].map((file) => readFileSync(`packages/player-web/src/${file}`, 'utf8')).join('\n');
 for (const [prop, rule] of Object.entries(shared)) {
   if (rule === false || prop === 'id') continue;
   const used = Object.values(src).some((s) => new RegExp(`def\\.${prop}\\b`).test(s)) || new RegExp(`\\.${prop}\\b`).test(app);

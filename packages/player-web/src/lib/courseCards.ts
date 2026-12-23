@@ -9,7 +9,12 @@ export function courseCards(course: LoadedCourse): ReviewCard[] {
   const out: ReviewCard[] = [];
   for (const lesson of course.lessons)
     for (const w of lesson.widgets as any[])
-      if (w.type === 'flashcards' && w.spaced) for (const c of w.cards ?? []) out.push({ courseId: course.manifest.id, widgetId: w.id, key: cardKey(c.front), front: c.front, back: c.back });
+      if (w.type === 'flashcards' && w.spaced && Array.isArray(w.cards)) {
+        for (const c of w.cards) {
+          if (c?.front == null) continue;
+          out.push({ courseId: course.manifest.id, widgetId: w.id, key: cardKey(c.front), front: c.front, back: c.back });
+        }
+      }
   return out;
 }
 

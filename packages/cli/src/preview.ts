@@ -6,9 +6,9 @@
  * give up before seeing their own lesson render.
  */
 import { createServer } from 'node:http';
-import { readFileSync, writeFileSync, existsSync, statSync, readdirSync, mkdirSync, mkdtempSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { dirname, extname, join, relative, resolve } from 'node:path';
+import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { courseFiles, manifestName, sourceManifest } from './source.ts';
+import { dirname, extname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { findCourseRoot } from './courseroot.ts';
 import { fileURLToPath } from 'node:url';
@@ -23,32 +23,26 @@ const MIME: Record<string, string> = {
 };
 const mime = (p: string) => MIME[extname(p).toLowerCase()] ?? 'application/octet-stream';
 
-const walk = (dir: string): string[] =>
-  existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)])) : [];
-
-/** Newest mtime in the course, used as a cheap change token for live reload. */
-const stamp = (root: string) => Math.max(0, ...walk(root).map((f) => statSync(f).mtimeMs));
-
-/** The manifest the player receives: the author's `.in` file with contentHashes filled in, as `build` would. */
-function liveManifest(root: string): Manifest {
-  const p = existsSync(join(root, 'manifest.json.in')) ? 'manifest.json.in' : 'manifest.json';
-  const m: Manifest = JSON.parse(readFileSync(join(root, p), 'utf8'));
-  const files = walk(root).map((f) => relative(root, f).replaceAll('\\', '/'))
-    .filter((f) => !['manifest.json', 'manifest.json.in', 'signature.json', 'README.md'].includes(f) && !f.startsWith('dist/'));
-  m.contentHashes = Object.fromEntries(files.sort().map((f) => [f, 'sha256:' + createHash('sha256').update(readFileSync(join(root, f))).digest('hex')]));
-  return m;
+// Track the file list too, so deleting a lesson or asset triggers a reload.
+function stamp(root: string) {
+  try {
+    return JSON.stringify([manifestName(root), ...courseFiles(root)].map((path) => {
+      const { mtimeMs, size } = statSync(join(root, path));
+      return [path, mtimeMs, size];
+    }));
+  } catch { return 'waiting for files'; }
 }
 
 /** A quick check on every save: enough to catch the mistakes that make a lesson vanish. */
 function report(root: string) {
   const problems: string[] = [];
   let manifest: Manifest | null = null;
-  try { manifest = liveManifest(root); } catch (e) { problems.push(`manifest: ${(e as Error).message}`); }
+  try { manifest = sourceManifest(root); } catch (e) { problems.push(`manifest: ${(e as Error).message}`); }
   if (manifest) {
     problems.push(...validateManifest(manifest).map((m) => `manifest: ${m}`));
-    for (const l of manifestLessons(manifest)) {
+    if (!problems.length) for (const l of manifestLessons(manifest)) {
       const file = join(root, l);
-      if (!existsSync(file)) { problems.push(`${l}: missing`); continue; }
+      if (!Object.hasOwn(manifest.contentHashes, l)) { problems.push(`${l}: missing`); continue; }
       for (const p of parseLesson(l, readFileSync(file, 'utf8')).problems) {
         if (p.level === 'error') problems.push(`${l}${p.line ? `:${p.line}` : ''} ${p.message}`);
       }
@@ -144,19 +138,21 @@ export function previewCommand(dirOrBundle: string, port = 4180, trustedFile?: s
 
   createServer((req, res) => {
     const url = new URL(req.url!, 'http://localhost');
-    const path = decodeURIComponent(url.pathname);
+    let path: string;
+    try { path = decodeURIComponent(url.pathname); }
+    catch { return send(res, 400, 'text/plain', 'Invalid URL'); }
 
     if (path === '/__preview/stamp') return send(res, 200, 'application/json', JSON.stringify({ stamp: token, problems }));
     // One course, always called "preview", so the player's dev-course list needs no editing.
     if (path === '/courses/index.json') return send(res, 200, 'application/json', '["preview"]');
     if (path === '/courses/preview/manifest.json') {
-      try { return send(res, 200, 'application/json', JSON.stringify(liveManifest(root))); }
+      try { return send(res, 200, 'application/json', JSON.stringify(sourceManifest(root))); }
       catch (e) { return send(res, 500, 'application/json', JSON.stringify({ error: (e as Error).message })); }
     }
     if (path.startsWith('/courses/preview/')) {
       const rel = path.slice('/courses/preview/'.length);
       const file = join(root, rel);
-      if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) return send(res, 404, 'text/plain', 'not found');
+      if (!courseFiles(root).includes(rel)) return send(res, 404, 'text/plain', 'not found');
       return send(res, 200, mime(file), readFileSync(file));
     }
     // The store is not part of previewing; an empty catalogue keeps it from erroring.

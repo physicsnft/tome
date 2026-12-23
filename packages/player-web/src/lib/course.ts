@@ -14,14 +14,18 @@ export interface LoadedCourse {
 
 /** Dev courses: unzipped in /public/courses/, used while authoring. Not part of the library. */
 export async function listDevCourses(): Promise<string[]> {
-  try { const r = await fetch('/courses/index.json'); return r.ok ? r.json() : []; } catch { return []; }
+  try { const r = await fetch('/courses/index.json'); return r.ok ? await r.json() : []; } catch { return []; }
 }
 
 export async function loadDevCourse(dir: string): Promise<LoadedCourse> {
   const base = `/courses/${dir}/`;
   const manifest: Manifest = await (await fetch(base + 'manifest.json')).json();
   const paths = manifest.structure.flatMap((c) => c.lessons);
-  const lessons = await Promise.all(paths.map(async (p) => parseLesson(p, await (await fetch(base + p)).text())));
+  const lessons = await Promise.all(paths.map(async (p) => {
+    const response = await fetch(base + p);
+    if (!response.ok) throw new Error(`Missing lesson ${p}`);
+    return parseLesson(p, await response.text());
+  }));
   return { dir, manifest, lessons, assetUrl: (rel) => base + rel, installed: false };
 }
 

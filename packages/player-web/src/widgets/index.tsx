@@ -88,5 +88,5 @@ export function Widget(p: WidgetProps<WidgetDef>) {
   }, [near]);
   if (!C) return <div className="widget widget-placeholder"><span className="eyebrow">{p.def.type}</span>This widget type isn't implemented in the prototype yet.</div>;
   const fallback = <div className="widget widget-pending" style={{ minHeight: ESTIMATE[p.def.type] ?? 180 }} aria-busy="true"><span className="eyebrow">{p.def.type.replace('-', ' ')}</span></div>;
-  return <div ref={ref} id={`widget-${p.def.id}`} className="widget-slot"><WidgetBoundary id={p.def.id} type={p.def.type}>{near ? <Suspense fallback={fallback}><C {...p} /></Suspense> : fallback}</WidgetBoundary></div>;
+  return <div ref={ref} id={`widget-${p.def.id}`} className="widget-slot" tabIndex={-1}><WidgetBoundary id={p.def.id} type={p.def.type}>{near ? <Suspense fallback={fallback}><C {...p} /></Suspense> : fallback}</WidgetBoundary></div>;
 }

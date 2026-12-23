@@ -54,7 +54,7 @@
     "currency": "EUR",
     "bundleUrl": "/bundles/courses.tome.molecules-and-rates-0.1.2.course",
     "cover": "/courses/chemistry/assets/images/cover.png?v=654c63a1",
-    "sizeBytes": 25182,
+    "sizeBytes": 25181,
     "version": "0.1.2",
     "authors": [
       "Tome"
@@ -139,5 +139,27 @@
     "level": "beginner",
     "minutes": 50,
     "changelog": "Author shown as Tome."
+  },
+  {
+    "courseId": "courses.tome.print-room",
+    "dir": "print-room",
+    "title": "The Print Room",
+    "subtitle": "Ratios, scale and a poster commission",
+    "priceCents": 0,
+    "currency": "EUR",
+    "bundleUrl": "/bundles/courses.tome.print-room-1.0.0.course",
+    "cover": "/courses/print-room/assets/images/cover.svg?v=7c7f4989",
+    "version": "1.0.0",
+    "authors": [
+      "Tome"
+    ],
+    "tags": [
+      "math",
+      "design"
+    ],
+    "description": "Take a small sketch to a festival poster. Mix a two-colour ink, resize the artwork without distortion, estimate coverage and prepare a production ticket for a print run. All you need is multiplication and division.",
+    "level": "beginner",
+    "minutes": 35,
+    "sizeBytes": 10131
   }
 ]
